@@ -36,6 +36,23 @@ class StockMovementTest extends TestCase
         $response->assertSee('Stock Ledger');
     }
 
+    public function test_stock_ledger_datatables_ajax_returns_json(): void
+    {
+        Item::factory()->count(4)->create();
+
+        $response = $this->actingAs($this->user)->getJson(route('admin.stock.index'), [
+            'HTTP_X-Requested-With' => 'XMLHttpRequest',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonStructure([
+            'draw',
+            'recordsTotal',
+            'recordsFiltered',
+            'data',
+        ]);
+    }
+
     public function test_stock_movement_history_page_renders(): void
     {
         $item = Item::factory()->create(['opening_stock' => 10, 'current_stock' => 10]);
@@ -103,5 +120,50 @@ class StockMovementTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('new_quantity');
+    }
+
+    public function test_can_add_new_stock_via_store_add_stock_endpoint(): void
+    {
+        $item = Item::factory()->create(['current_stock' => 20]);
+
+        $response = $this->actingAs($this->user)->post(route('admin.stock.add.store'), [
+            'item_id' => $item->id,
+            'quantity' => 35,
+            'type' => 'received',
+            'reference_no' => 'PO-991',
+            'remarks' => 'Supplier purchase shipment',
+        ]);
+
+        $response->assertRedirect(route('admin.stock.index'));
+        $response->assertSessionHas('success');
+
+        $item->refresh();
+        $this->assertEquals(55.0, (float) $item->current_stock);
+
+        $movement = StockMovement::where('item_id', $item->id)->latest('id')->first();
+        $this->assertNotNull($movement);
+        $this->assertEquals('received', $movement->type->value);
+        $this->assertEquals(35.0, (float) $movement->quantity);
+        $this->assertEquals(55.0, (float) $movement->balance_after);
+    }
+
+    public function test_add_stock_validation_fails_with_invalid_data(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('admin.stock.add.store'), [
+            'item_id' => 999999,
+            'quantity' => -10,
+        ]);
+
+        $response->assertSessionHasErrors(['item_id', 'quantity']);
+    }
+
+    public function test_stock_adjust_form_page_renders_successfully(): void
+    {
+        $item = Item::factory()->create(['current_stock' => 25]);
+
+        $this->actingAs($this->user)->get(route('admin.stock.adjust.form', $item))
+            ->assertOk()
+            ->assertViewIs('admin.stock.adjust')
+            ->assertSee($item->name);
     }
 }

@@ -101,6 +101,39 @@ class ItemService
     }
 
     /**
+     * Delete an item.
+     *
+     * @throws \RuntimeException
+     */
+    public function deleteItem(Item $item, ?int $userId = null): bool
+    {
+        if (
+            $item->stockMovements()->exists()
+            || $item->clientIssueItems()->exists()
+            || $item->clientReceiveItems()->exists()
+            || $item->workOrderItems()->exists()
+            || $item->quotationItems()->exists()
+            || $item->billingInvoiceItems()->exists()
+            || $item->billingNoteItems()->exists()
+        ) {
+            throw new \RuntimeException("Cannot delete '{$item->item_code} ({$item->name})' because stock movements or transactions exist against it. Deactivate the item instead.");
+        }
+
+        return DB::transaction(function () use ($item, $userId) {
+            $itemCode = $item->item_code;
+            $name = $item->name;
+
+            activity()
+                ->performedOn($item)
+                ->causedBy($userId ?? auth()->user())
+                ->withProperties(['item_code' => $itemCode, 'name' => $name])
+                ->log("Deleted item {$itemCode} ({$name})");
+
+            return $this->itemRepository->delete($item);
+        });
+    }
+
+    /**
      * Find item by ID.
      */
     public function getItem(int $id): ?Item

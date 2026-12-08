@@ -5,14 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <script>
+        (function() {
+            try {
+                const savedTheme = localStorage.getItem('erp-theme-mode');
+                const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const activeTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-bs-theme', activeTheme);
+            } catch (e) {}
+        })();
+    </script>
+
     <title>@yield('title', 'Dashboard') | APEX ERP System</title>
+
+    <!-- Favicon (Light & Dark theme aware) -->
+    <link rel="icon" id="appFavicon" type="image/png" 
+          href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2"
+          data-light-href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2"
+          data-dark-href="{{ asset('Kamdhenu%20industries%20favicon%20white.png') }}?v=2">
+    <link rel="icon" type="image/png" href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" href="{{ asset('Kamdhenu%20industries%20favicon%20white.png') }}?v=2" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
 
     <!-- Local Vendor Stylesheets (Offline & Local) -->
     <link rel="stylesheet" href="{{ asset('admin-assets/vendor/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('admin-assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('admin-assets/vendor/datatables/dataTables.bootstrap5.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('admin-assets/vendor/select2/select2.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('admin-assets/vendor/select2/select2-bootstrap-5-theme.min.css') }}">
 
     <!-- Custom Bootstrap ERP Admin Theme CSS -->
-    <link rel="stylesheet" href="{{ asset('admin-assets/css/admin-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('admin-assets/css/admin-theme.css') }}?v=5">
 
     @stack('styles')
 </head>
@@ -52,10 +77,18 @@
             <!-- Page Content Body -->
             <main class="page-content-wrapper">
                 @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
                         <i class="bi bi-check-circle-fill fs-5"></i>
                         <div>{{ session('success') }}</div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <div>{{ session('error') }}</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 @endif
 
@@ -67,12 +100,19 @@
         </div>
     </div>
 
+    <!-- Universal Delete Confirmation Modal -->
+    @include('layouts.partials.delete-modal')
+
     <!-- Local Vendor Scripts (Offline & Local) -->
+    <script src="{{ asset('admin-assets/vendor/jquery/jquery.min.js') }}"></script>
     <script src="{{ asset('admin-assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('admin-assets/vendor/chartjs/chart.umd.min.js') }}"></script>
+    <script src="{{ asset('admin-assets/vendor/datatables/dataTables.min.js') }}"></script>
+    <script src="{{ asset('admin-assets/vendor/datatables/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('admin-assets/vendor/select2/select2.min.js') }}"></script>
 
     <!-- Custom Bootstrap Admin Theme JS -->
-    <script src="{{ asset('admin-assets/js/admin-theme.js') }}"></script>
+    <script src="{{ asset('admin-assets/js/admin-theme.js') }}?v=4"></script>
 
     @stack('scripts')
 </body>

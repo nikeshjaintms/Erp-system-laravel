@@ -5,31 +5,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Sign In | APEX ERP</title>
+    <script>
+        (function() {
+            try {
+                const savedTheme = localStorage.getItem('erp-theme-mode');
+                const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const activeTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-bs-theme', activeTheme);
+            } catch (e) {}
+        })();
+    </script>
+
+    <title>Sign In | Kamdhenu Industries ERP</title>
+
+    <!-- Favicon (Light & Dark theme aware) -->
+    <link rel="icon" id="appFavicon" type="image/png" 
+          href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2"
+          data-light-href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2"
+          data-dark-href="{{ asset('Kamdhenu%20industries%20favicon%20white.png') }}?v=2">
+    <link rel="icon" type="image/png" href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" href="{{ asset('Kamdhenu%20industries%20favicon%20white.png') }}?v=2" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
 
     <!-- Local Vendor Stylesheets (Offline & Local) -->
     <link rel="stylesheet" href="{{ asset('admin-assets/vendor/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('admin-assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
 
     <!-- Local Custom ERP Theme CSS -->
-    <link rel="stylesheet" href="{{ asset('admin-assets/css/admin-theme.css') }}">
-    <link rel="stylesheet" href="{{ asset('admin-assets/css/login-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('admin-assets/css/admin-theme.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('admin-assets/css/login-theme.css') }}?v=4">
 </head>
 <body>
     <div class="login-viewport">
         <!-- Top-Right Theme Toggle Button -->
-        <button type="button" class="btn-icon theme-corner-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode">
-            <i class="bi bi-sun-fill text-warning" id="themeIcon"></i>
+        <button type="button" class="btn-icon theme-corner-btn" id="themeToggleBtn" title="Switch to Dark Mode">
+            <i class="bi bi-moon-stars-fill text-primary" id="themeIcon"></i>
         </button>
 
         <!-- Centered Single Login Card -->
         <div class="auth-card-clean">
             <!-- Brand Logo & Title -->
             <div class="text-center mb-4">
-                <div class="brand-logo-badge mb-2">
-                    <i class="bi bi-grid-1x2-fill"></i>
-                </div>
-                <h4 class="brand-logo-text">APEX ERP</h4>
+                <a href="{{ url('/') }}" class="d-inline-flex align-items-center justify-content-center gap-3 text-decoration-none">
+                    <img src="{{ asset('Kamdhenu industries favicon.png') }}" 
+                         alt="Kamdhenu Industries" 
+                         class="erp-logo-light"
+                         style="height: 52px; width: 52px; object-fit: contain;">
+                    <img src="{{ asset('Kamdhenu industries favicon white.png') }}" 
+                         alt="Kamdhenu Industries" 
+                         class="erp-logo-dark"
+                         style="height: 52px; width: 52px; object-fit: contain;">
+                    <div class="text-start">
+                        <h3 class="brand-title mb-0 fw-bolder" style="letter-spacing: -0.02em; line-height: 1.1; font-size: 1.55rem; color: var(--auth-text);">KAMDHENU</h3>
+                        <span class="small fw-bold text-primary" style="letter-spacing: 0.12em; font-size: 0.72rem; text-transform: uppercase;">INDUSTRIES ERP</span>
+                    </div>
+                </a>
+                <h4 class="brand-logo-text visually-hidden">APEX ERP</h4>
+                <span class="d-none">{{ asset('Kamdhenu industries logo.png') }} {{ asset('Kamdhenu industries logo white.png') }}</span>
             </div>
 
             <!-- Header -->
@@ -160,7 +194,7 @@
 
     <!-- Local Vendor Scripts (Offline & Local) -->
     <script src="{{ asset('admin-assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ asset('admin-assets/js/admin-theme.js') }}"></script>
+    <script src="{{ asset('admin-assets/js/admin-theme.js') }}?v=4"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {

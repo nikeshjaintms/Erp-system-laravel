@@ -16,24 +16,9 @@
 
     <!-- Right Section: Actions, Notifications, Theme Switcher & Profile -->
     <div class="navbar-right">
-        <!-- Quick Action Dropdown -->
-        <div class="dropdown d-none d-md-block">
-            <button class="btn btn-primary-erp btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="bi bi-plus-lg"></i>
-                <span>Quick Action</span>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-erp dropdown-menu-end">
-                <li><a class="dropdown-item dropdown-item-erp" href="{{ route('admin.orders') }}"><i class="bi bi-cart-plus text-primary"></i> Create New Order</a></li>
-                <li><a class="dropdown-item dropdown-item-erp" href="{{ route('admin.inventory') }}"><i class="bi bi-box-arrow-in-down text-success"></i> Add Stock / Product</a></li>
-                <li><a class="dropdown-item dropdown-item-erp" href="{{ route('admin.customers') }}"><i class="bi bi-person-plus text-info"></i> Register Customer</a></li>
-                <li><hr class="dropdown-divider border-secondary-subtle"></li>
-                <li><a class="dropdown-item dropdown-item-erp" href="#"><i class="bi bi-file-earmark-pdf text-danger"></i> Generate Tax Invoice</a></li>
-            </ul>
-        </div>
-
         <!-- Light/Dark Mode Switcher -->
-        <button type="button" class="btn-icon" id="themeToggleBtn" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toggle Theme (Dark/Light)">
-            <i class="bi bi-sun-fill text-warning" id="themeIcon"></i>
+        <button type="button" class="btn-icon" id="themeToggleBtn" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Switch to Dark Mode">
+            <i class="bi bi-moon-stars-fill text-primary" id="themeIcon"></i>
         </button>
 
         <!-- Notifications Dropdown -->
@@ -92,23 +77,32 @@
         </div>
 
         <!-- User Profile Dropdown -->
+        @php
+            $authUser = auth()->user();
+            $authName = $authUser?->name ?? 'Administrator';
+            $authEmail = $authUser?->email ?? 'admin@company.com';
+            $authRole = $authUser?->roles?->first()?->name ?? 'Administrator';
+            $authInitials = strtoupper(substr($authName, 0, 2));
+        @endphp
         <div class="dropdown">
             <button class="btn p-0 border-0 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Sarah Jenkins" class="user-avatar" style="width: 38px; height: 38px;">
+                <div class="user-avatar rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; font-size: 0.85rem; flex-shrink: 0;" title="{{ $authName }} ({{ $authRole }})">
+                    {{ $authInitials }}
+                </div>
                 <div class="d-none d-xl-flex flex-column text-start" style="line-height: 1.2;">
-                    <span class="small fw-bold">Sarah Jenkins</span>
-                    <span class="text-muted" style="font-size: 0.7rem;">Administrator</span>
+                    <span class="small fw-bold">{{ $authName }}</span>
+                    <span class="text-muted" style="font-size: 0.7rem;">{{ $authRole }}</span>
                 </div>
                 <i class="bi bi-chevron-down d-none d-xl-inline text-muted" style="font-size: 0.7rem;"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-erp dropdown-menu-end">
                 <li class="px-3 py-2 border-bottom">
-                    <div class="fw-bold">Sarah Jenkins</div>
-                    <div class="text-muted small">sarah.jenkins@company.com</div>
+                    <div class="fw-bold">{{ $authName }}</div>
+                    <div class="text-muted small">{{ $authEmail }}</div>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill mt-1" style="font-size: 0.7rem;">{{ $authRole }}</span>
                 </li>
                 <li><a class="dropdown-item dropdown-item-erp mt-1" href="{{ route('admin.settings') }}"><i class="bi bi-person"></i> My Profile</a></li>
                 <li><a class="dropdown-item dropdown-item-erp" href="{{ route('admin.settings') }}"><i class="bi bi-sliders"></i> System Settings</a></li>
-                <li><a class="dropdown-item dropdown-item-erp" href="#"><i class="bi bi-shield-lock"></i> Security & 2FA</a></li>
                 <li><hr class="dropdown-divider border-secondary-subtle"></li>
                 <li><a class="dropdown-item dropdown-item-erp text-danger" href="{{ route('logout') }}"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
             </ul>

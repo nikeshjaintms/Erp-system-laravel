@@ -9,6 +9,8 @@ use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserController extends Controller
 {
@@ -32,11 +34,10 @@ class UserController extends Controller
         }
 
         $users = $query->paginate(10)->withQueryString();
-        // $roles = Role::all();
-        $statues = UserStatus::cases();
+        $roles = Role::all();
+        $statuses = UserStatus::cases();
 
-        // return view('admin.users.index', compact('users', 'roles', 'statues'));
-        return view('admin.users.index', compact('users', 'statues'));
+        return view('admin.users.index', compact('users', 'roles', 'statuses'));
     }
 
     /**
@@ -44,7 +45,7 @@ class UserController extends Controller
      */
     public function create()
     {
-        //
+        return redirect()->route('admin.users');
     }
 
     /**
@@ -60,8 +61,12 @@ class UserController extends Controller
             'password' => Hash::make($request->validated('password')),
         ]);
 
+        if ($role = $request->validated('role')) {
+            $user->assignRole($role);
+        }
+
         return redirect()->route('admin.users')
-            ->with('success', " User '{$user->name}' Created Successfully!");
+            ->with('success', "User '{$user->name}' created successfully!");
     }
 
     /**
@@ -69,7 +74,7 @@ class UserController extends Controller
      */
     public function show(string $id)
     {
-        //
+        return redirect()->route('admin.users');
     }
 
     /**
@@ -77,7 +82,7 @@ class UserController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        return redirect()->route('admin.users');
     }
 
     /**
@@ -98,9 +103,17 @@ class UserController extends Controller
 
         $user->update($data);
 
-        return redirect()->route('admin.users')
-            ->with('success', "User '{$user->name}' updated successfully");
+        if ($request->has('role')) {
+            $role = $request->validated('role');
+            if ($role) {
+                $user->syncRoles([$role]);
+            } else {
+                $user->syncRoles([]);
+            }
+        }
 
+        return redirect()->route('admin.users')
+            ->with('success', "User '{$user->name}' updated successfully.");
     }
 
     /**
@@ -108,12 +121,54 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-        if (auth()->id === $user->id) {
-            return response()->json(['error' => 'You cannot delete yourself.'], 403);
+        if (auth()->id() === $user->id) {
+            if (request()->wantsJson()) {
+                return response()->json(['error' => 'You cannot delete your own active administrator account.'], 403);
+            }
+
+            return redirect()->route('admin.users')->with('error', 'You cannot delete your own active administrator account.');
         }
 
+        $userName = $user->name;
         $user->delete();
 
-        return response()->json('success', 'User deleted successfully.');
+        if (request()->wantsJson()) {
+            return response()->json(['message' => "User '{$userName}' deleted successfully."]);
+        }
+
+        return redirect()->route('admin.users')
+            ->with('success', "User '{$userName}' deleted successfully.");
+    }
+
+    /**
+     * Export all users to CSV.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        $users = User::with('roles')->latest()->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="users-directory-'.now()->format('Y-m-d').'.csv"',
+        ];
+
+        return response()->stream(function () use ($users) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Sr No.', 'Name', 'Email', 'Phone', 'Role', 'Status', 'Joined Date']);
+
+            foreach ($users as $index => $u) {
+                fputcsv($handle, [
+                    $index + 1,
+                    $u->name,
+                    $u->email,
+                    $u->phone ?? '—',
+                    $u->roles->pluck('name')->implode(', ') ?: 'User',
+                    ucfirst($u->status?->value ?? 'active'),
+                    $u->created_at ? $u->created_at->format('Y-m-d H:i') : '',
+                ]);
+            }
+
+            fclose($handle);
+        }, 200, $headers);
     }
 }

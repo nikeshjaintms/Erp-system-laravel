@@ -2,9 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BillingInvoice;
+use App\Models\ClientIssue;
+use App\Models\ClientIssueItem;
+use App\Models\ClientReceive;
+use App\Models\ClientReceiveItem;
+use App\Models\clients;
+use App\Models\Godown;
+use App\Models\Item;
+use App\Models\User;
+use App\Models\WorkOrder;
 use App\Services\ItemService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Spatie\Activitylog\Models\Activity;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
 {
@@ -13,97 +25,104 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        // Sample ERP KPI metrics
+        // 1. Live Core Business Metrics
+        $totalBilling = BillingInvoice::where('status', '!=', 'Cancelled')->sum('net_amt');
+        $totalInvoicesCount = BillingInvoice::count();
+        $activeInvoicesCount = BillingInvoice::where('status', 'Active')->count();
+
+        $activeWorkOrdersCount = WorkOrder::where('status', 'Active')->count();
+        $totalWorkOrdersCount = WorkOrder::count();
+
+        $totalClientsCount = clients::count();
+        $totalGodownsCount = Godown::count();
+        $totalItemsCount = Item::count();
+        $totalStockQty = Item::sum('current_stock');
+
+        $totalIssuesCount = ClientIssue::count();
+        $totalReceivesCount = ClientReceive::count();
+        $totalIssuedItems = ClientIssueItem::sum('quantity');
+        $totalReturnedItems = ClientReceiveItem::sum('quantity');
+
+        // Formatted metrics for display
         $metrics = [
-            'revenue' => [
-                'value' => '$148,920.00',
-                'change' => '+14.6%',
-                'trend' => 'up',
-                'subtext' => 'vs last month ($129,950)',
+            'total_billing' => [
+                'raw' => $totalBilling,
+                'value' => '₹'.number_format($totalBilling, 2),
+                'count' => $totalInvoicesCount,
+                'subtext' => "Across {$activeInvoicesCount} active billing cycles",
             ],
-            'orders' => [
-                'value' => '1,428',
-                'change' => '+8.4%',
-                'trend' => 'up',
-                'subtext' => '94 orders today',
+            'work_orders' => [
+                'value' => number_format($activeWorkOrdersCount),
+                'total' => $totalWorkOrdersCount,
+                'subtext' => "{$totalWorkOrdersCount} total rate contracts",
             ],
-            'inventory_value' => [
-                'value' => '$582,310.00',
-                'change' => '-2.1%',
-                'trend' => 'down',
-                'subtext' => 'Across 4 regional warehouses',
+            'clients' => [
+                'value' => number_format($totalClientsCount),
+                'subtext' => 'Enterprise corporate contractors',
             ],
-            'pending_shipments' => [
-                'value' => '38',
-                'change' => 'High',
-                'trend' => 'up',
-                'subtext' => '12 dispatching today',
+            'inventory_stock' => [
+                'value' => number_format($totalStockQty, 0).' PCS',
+                'subtext' => "{$totalItemsCount} catalogued SKUs across {$totalGodownsCount} yards",
             ],
-        ];
-
-        // Recent Orders list
-        $recentOrders = [
-            [
-                'id' => 'ORD-9821',
-                'customer' => 'Acme Industrial Corp',
-                'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60&auto=format&fit=crop&q=80',
-                'items_count' => 14,
-                'total' => '$14,250.00',
-                'payment_status' => 'Paid',
-                'order_status' => 'Delivered',
-                'date' => 'Today, 10:24 AM',
-            ],
-            [
-                'id' => 'ORD-9820',
-                'customer' => 'Apex Logistics Ltd',
-                'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60&auto=format&fit=crop&q=80',
-                'items_count' => 8,
-                'total' => '$8,720.50',
-                'payment_status' => 'Paid',
-                'order_status' => 'In Transit',
-                'date' => 'Today, 09:12 AM',
-            ],
-            [
-                'id' => 'ORD-9819',
-                'customer' => 'Vanguard Technologies',
-                'avatar' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=60&auto=format&fit=crop&q=80',
-                'items_count' => 32,
-                'total' => '$29,480.00',
-                'payment_status' => 'Pending',
-                'order_status' => 'Processing',
-                'date' => 'Yesterday',
-            ],
-            [
-                'id' => 'ORD-9818',
-                'customer' => 'Global Marine Supply',
-                'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=60&auto=format&fit=crop&q=80',
-                'items_count' => 5,
-                'total' => '$3,190.00',
-                'payment_status' => 'Paid',
-                'order_status' => 'Delivered',
-                'date' => 'Yesterday',
-            ],
-            [
-                'id' => 'ORD-9817',
-                'customer' => 'Horizon Energy Systems',
-                'avatar' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=60&auto=format&fit=crop&q=80',
-                'items_count' => 19,
-                'total' => '$18,340.00',
-                'payment_status' => 'Failed',
-                'order_status' => 'On Hold',
-                'date' => '2 days ago',
+            'dispatches' => [
+                'issues_count' => $totalIssuesCount,
+                'issued_qty' => number_format($totalIssuedItems, 0).' PCS',
+                'receives_count' => $totalReceivesCount,
+                'returned_qty' => number_format($totalReturnedItems, 0).' PCS',
             ],
         ];
 
-        // Low stock alerts
-        $lowStockItems = [
-            ['sku' => 'SKU-0941', 'name' => 'High-Torque Hydraulic Pump', 'stock' => 4, 'min' => 20, 'status' => 'Critical'],
-            ['sku' => 'SKU-2318', 'name' => 'Industrial Steel Flange 4"', 'stock' => 12, 'min' => 50, 'status' => 'Low Stock'],
-            ['sku' => 'SKU-8842', 'name' => 'Microcontroller Board v2', 'stock' => 18, 'min' => 60, 'status' => 'Low Stock'],
-            ['sku' => 'SKU-1092', 'name' => 'Polymer Gasket Ring Set', 'stock' => 2, 'min' => 30, 'status' => 'Critical'],
-        ];
+        // 2. Recent Operations: Delivery Challans (Issues)
+        $recentIssues = ClientIssue::with(['client', 'creator'])
+            ->latest('date')
+            ->take(5)
+            ->get();
 
-        return view('admin.dashboard', compact('metrics', 'recentOrders', 'lowStockItems'));
+        // 3. Recent Operations: Inward Return Receipts
+        $recentReceives = ClientReceive::with(['client', 'creator'])
+            ->latest('date')
+            ->take(5)
+            ->get();
+
+        // 4. Recent Work Orders
+        $recentWorkOrders = WorkOrder::with('client')
+            ->latest('date')
+            ->take(5)
+            ->get();
+
+        // 5. Recent Invoices
+        $recentInvoices = BillingInvoice::with('client')
+            ->latest('date')
+            ->take(5)
+            ->get();
+
+        // 6. Real-time Audit Trail Activities
+        $recentActivities = Activity::with('causer')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        // 7. Storage Yards / Godowns with active data
+        $godownsList = Godown::where('is_active', true)
+            ->withCount('clientIssues')
+            ->get();
+
+        // 8. Low / Reorder Stock Items
+        $criticalStockItems = Item::where('current_stock', '<=', 100)
+            ->orderBy('current_stock', 'asc')
+            ->take(4)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'metrics',
+            'recentIssues',
+            'recentReceives',
+            'recentWorkOrders',
+            'recentInvoices',
+            'recentActivities',
+            'godownsList',
+            'criticalStockItems'
+        ));
     }
 
     /**
@@ -317,56 +336,70 @@ class AdminController extends Controller
     /**
      * Display Audit & Activity Logs using Spatie Activitylog.
      */
-    public function activityLog()
+    public function activityLog(Request $request)
     {
-        $activities = [
-            [
-                'created_at' => '2026-10-17 12:15:30',
-                'diff_for_humans' => 'Just now',
-                'causer' => 'Sarah Jenkins',
-                'role' => 'Super Admin',
-                'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60&auto=format&fit=crop&q=80',
-                'description' => 'Downloaded Commercial Tax Invoice PDF for #SO-2026-0042',
-                'subject' => 'Invoice #SO-2026-0042',
-                'event' => 'download',
-                'ip' => '127.0.0.1',
-            ],
-            [
-                'created_at' => '2026-10-17 11:45:10',
-                'diff_for_humans' => '30 mins ago',
-                'causer' => 'Sarah Jenkins',
-                'role' => 'Super Admin',
-                'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60&auto=format&fit=crop&q=80',
-                'description' => 'Updated inventory stock threshold for SKU-0941',
-                'subject' => 'Product: SKU-0941',
-                'event' => 'updated',
-                'ip' => '127.0.0.1',
-            ],
-            [
-                'created_at' => '2026-10-17 10:24:00',
-                'diff_for_humans' => '2 hours ago',
-                'causer' => 'Alex Turner',
-                'role' => 'Sales Executive',
-                'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60&auto=format&fit=crop&q=80',
-                'description' => 'Created Sales Order #SO-2026-0042 for Acme Industrial Corp',
-                'subject' => 'Sales Order: SO-2026-0042',
-                'event' => 'created',
-                'ip' => '192.168.1.45',
-            ],
-            [
-                'created_at' => '2026-10-17 09:00:15',
-                'diff_for_humans' => '3 hours ago',
-                'causer' => 'Sarah Jenkins',
-                'role' => 'Super Admin',
-                'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60&auto=format&fit=crop&q=80',
-                'description' => 'Admin user authenticated successfully via ERP portal',
-                'subject' => 'Auth: Session #882',
-                'event' => 'login',
-                'ip' => '127.0.0.1',
-            ],
+        $query = Activity::with(['causer.roles'])->latest();
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('description', 'like', "%{$search}%")
+                    ->orWhere('log_name', 'like', "%{$search}%")
+                    ->orWhere('event', 'like', "%{$search}%")
+                    ->orWhere('properties', 'like', "%{$search}%")
+                    ->orWhereHasMorph('causer', [User::class], function ($userQ) use ($search) {
+                        $userQ->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($event = $request->input('event')) {
+            $query->where(function ($q) use ($event) {
+                $q->where('event', $event)
+                    ->orWhere('properties->type', $event);
+            });
+        }
+
+        $totalEvents = Activity::count();
+        $todayEvents = Activity::whereDate('created_at', today())->count();
+        $distinctOperators = Activity::whereNotNull('causer_id')->distinct('causer_id')->count('causer_id');
+
+        $activities = $query->paginate(15)->withQueryString();
+
+        return view('admin.activity-log.index', compact('activities', 'totalEvents', 'todayEvents', 'distinctOperators'));
+    }
+
+    /**
+     * Export activity logs to CSV.
+     */
+    public function exportActivityLog(): StreamedResponse
+    {
+        $logs = Activity::with(['causer'])->latest()->limit(500)->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="audit-trail-logs-'.now()->format('Y-m-d').'.csv"',
         ];
 
-        return view('admin.activity-log.index', compact('activities'));
+        return response()->stream(function () use ($logs) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Sr No.', 'Timestamp', 'Operator', 'Action / Description', 'Event Type', 'Subject']);
+
+            foreach ($logs as $index => $log) {
+                $eventType = strtoupper($log->event ?: ($log->properties['type'] ?? 'RECORD'));
+                $subject = $log->subject_type ? class_basename($log->subject_type).' #'.$log->subject_id : '—';
+
+                fputcsv($handle, [
+                    $index + 1,
+                    $log->created_at ? $log->created_at->format('Y-m-d H:i:s') : '',
+                    $log->causer?->name ?? 'System Automated',
+                    $log->description,
+                    $eventType,
+                    $subject,
+                ]);
+            }
+
+            fclose($handle);
+        }, 200, $headers);
     }
 
     /**

@@ -6,6 +6,17 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
+        <!-- Favicon -->
+        <link rel="icon" id="appFavicon" type="image/png" 
+              href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2"
+              data-light-href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2"
+              data-dark-href="{{ asset('Kamdhenu%20industries%20favicon%20white.png') }}?v=2">
+        <link rel="icon" type="image/png" href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2" media="(prefers-color-scheme: light)">
+        <link rel="icon" type="image/png" href="{{ asset('Kamdhenu%20industries%20favicon%20white.png') }}?v=2" media="(prefers-color-scheme: dark)">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=2">
+        <link rel="apple-touch-icon" href="{{ asset('Kamdhenu%20industries%20favicon.png') }}?v=2">
+        <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
+
         @fonts
 
         <!-- Styles / Scripts -->

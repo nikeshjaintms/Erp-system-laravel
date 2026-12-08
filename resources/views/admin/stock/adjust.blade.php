@@ -23,7 +23,7 @@
                         {{ $item->item_code }}
                     </span>
                 </div>
-                <form action="{{ route('admin.stock.adjust.store', $item) }}" method="POST">
+                <form action="{{ route('admin.stock.adjust.store', $item) }}" method="POST" id="adjustStockForm" novalidate>
                     @csrf
                     <div class="card-body p-4">
                         @if($errors->any())
@@ -66,11 +66,11 @@
                             <div class="col-12 col-md-6">
                                 <label class="form-label small fw-semibold">New Verified Physical Count <span class="text-danger">*</span></label>
                                 <div class="input-group">
-                                    <input type="number" step="0.0001" min="0" name="new_quantity" id="newQuantityInput" class="form-control font-monospace @error('new_quantity') is-invalid @enderror" placeholder="Enter counted quantity..." value="{{ old('new_quantity') }}" required>
+                                    <input type="number" step="0.0001" min="0" name="new_quantity" id="newQuantityInput" class="form-control font-monospace @error('new_quantity') is-invalid @enderror" placeholder="Enter counted quantity..." value="{{ old('new_quantity') }}">
                                     <span class="input-group-text bg-light text-muted">{{ $item->unit }}</span>
-                                    @error('new_quantity')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                </div>
+                                <div id="newQuantityFeedback" class="invalid-feedback @error('new_quantity') d-block @else d-none @enderror">
+                                    @error('new_quantity') {{ $message }} @enderror
                                 </div>
                             </div>
 
@@ -83,10 +83,10 @@
 
                             <div class="col-12">
                                 <label class="form-label small fw-semibold">Reason for Adjustment & Audit Notes <span class="text-danger">*</span></label>
-                                <textarea name="reason" class="form-control @error('reason') is-invalid @enderror" rows="3" placeholder="e.g. Monthly physical stock audit variance, damaged unit write-off, or supplier packing correction..." required>{{ old('reason') }}</textarea>
-                                @error('reason')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <textarea name="reason" id="reasonInput" class="form-control @error('reason') is-invalid @enderror" rows="3" placeholder="e.g. Monthly physical stock audit variance, damaged unit write-off, or supplier packing correction...">{{ old('reason') }}</textarea>
+                                <div id="reasonFeedback" class="invalid-feedback @error('reason') d-block @else d-none @enderror">
+                                    @error('reason') {{ $message }} @enderror
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -135,6 +135,61 @@
             input.addEventListener('input', updateDelta);
             if (input.value) {
                 updateDelta();
+            }
+
+            // Client-side validation without native HTML5 popup
+            const form = document.getElementById('adjustStockForm');
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    let isValid = true;
+                    const qtyVal = parseFloat(input.value);
+                    const qtyFeedback = document.getElementById('newQuantityFeedback');
+                    const reasonInput = document.getElementById('reasonInput');
+                    const reasonFeedback = document.getElementById('reasonFeedback');
+
+                    if (isNaN(qtyVal) || qtyVal < 0) {
+                        input.classList.add('is-invalid');
+                        qtyFeedback.textContent = 'Please enter a valid physical count quantity (0 or greater).';
+                        qtyFeedback.classList.remove('d-none');
+                        isValid = false;
+                    } else {
+                        input.classList.remove('is-invalid');
+                        qtyFeedback.classList.add('d-none');
+                    }
+
+                    if (!reasonInput.value.trim()) {
+                        reasonInput.classList.add('is-invalid');
+                        reasonFeedback.textContent = 'Please provide an adjustment reason or audit notes.';
+                        reasonFeedback.classList.remove('d-none');
+                        isValid = false;
+                    } else {
+                        reasonInput.classList.remove('is-invalid');
+                        reasonFeedback.classList.add('d-none');
+                    }
+
+                    if (!isValid) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+
+                input.addEventListener('input', function () {
+                    const qtyVal = parseFloat(this.value);
+                    if (!isNaN(qtyVal) && qtyVal >= 0) {
+                        this.classList.remove('is-invalid');
+                        document.getElementById('newQuantityFeedback').classList.add('d-none');
+                    }
+                });
+
+                const reasonInput = document.getElementById('reasonInput');
+                if (reasonInput) {
+                    reasonInput.addEventListener('input', function () {
+                        if (this.value.trim()) {
+                            this.classList.remove('is-invalid');
+                            document.getElementById('reasonFeedback').classList.add('d-none');
+                        }
+                    });
+                }
             }
         });
     </script>

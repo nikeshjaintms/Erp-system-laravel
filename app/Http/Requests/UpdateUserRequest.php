@@ -14,7 +14,7 @@ class UpdateUserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user()?->can('manage-users') ?? false;
     }
 
     /**
@@ -29,9 +29,26 @@ class UpdateUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'phone' => ['required', 'digits:10', Rule::unique('users', 'phone')->ignore($userId)],
+            'role' => ['required', 'string', 'exists:roles,name'],
             'status' => ['required', Rule::enum(UserStatus::class)],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ];
+    }
+
+    /**
+     * Custom validation messages.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'phone.required' => 'Phone number is required.',
+            'phone.digits' => 'Phone number must be exactly 10 digits.',
+            'phone.unique' => 'This phone number is already registered.',
+            'role.required' => 'Please select a role.',
+            'role.exists' => 'The selected role is invalid.',
         ];
     }
 }

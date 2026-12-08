@@ -11,7 +11,7 @@
 
 @section('content')
     <div class="row justify-content-center">
-        <div class="col-12 col-lg-9">
+        <div class="col-12 col-lg-8">
             <div class="card-erp">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center gap-2">
@@ -22,7 +22,7 @@
                         Current Balance: {{ number_format((float) $item->current_stock, 2) }} {{ $item->unit }}
                     </span>
                 </div>
-                <form action="{{ route('admin.items.update', $item) }}" method="POST">
+                <form action="{{ route('admin.items.update', $item) }}" method="POST" novalidate>
                     @csrf
                     @method('PUT')
                     <div class="card-body p-4">
@@ -39,85 +39,33 @@
                         @endif
 
                         <div class="row g-3">
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-5">
                                 <label class="form-label small fw-semibold">Item Code / SKU <span class="text-danger">*</span></label>
-                                <input type="text" name="item_code" class="form-control font-monospace @error('item_code') is-invalid @enderror" value="{{ old('item_code', $item->item_code) }}" required>
+                                <input type="text" name="item_code" class="form-control font-monospace @error('item_code') is-invalid @enderror" value="{{ old('item_code', $item->item_code) }}">
                                 @error('item_code')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
 
-                            <div class="col-12 col-md-8">
+                            <div class="col-12 col-md-7">
                                 <label class="form-label small fw-semibold">Item Name <span class="text-danger">*</span></label>
-                                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $item->name) }}" required>
+                                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $item->name) }}">
                                 @error('name')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
 
-                            <div class="col-12 col-md-6">
-                                <label class="form-label small fw-semibold">Category</label>
-                                <select name="category" class="form-select @error('category') is-invalid @enderror">
-                                    <option value="">Select Category...</option>
-                                    @foreach($categories as $category)
-                                        <option value="{{ $category }}" {{ old('category', $item->category) === $category ? 'selected' : '' }}>{{ $category }}</option>
-                                    @endforeach
-                                </select>
-                                @error('category')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 col-md-6">
-                                <label class="form-label small fw-semibold">Unit of Measure (UOM) <span class="text-danger">*</span></label>
-                                <select name="unit" class="form-select @error('unit') is-invalid @enderror" required>
-                                    <option value="">Select Unit...</option>
-                                    @foreach($units as $unit)
-                                        <option value="{{ $unit }}" {{ old('unit', $item->unit) === $unit ? 'selected' : '' }}>{{ $unit }}</option>
-                                    @endforeach
-                                </select>
-                                @error('unit')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold">Cost Price ($) <span class="text-danger">*</span></label>
-                                <input type="number" step="0.01" min="0" name="cost_price" class="form-control @error('cost_price') is-invalid @enderror" value="{{ old('cost_price', $item->cost_price) }}" required>
-                                @error('cost_price')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold">Unit Selling Price ($) <span class="text-danger">*</span></label>
-                                <input type="number" step="0.01" min="0" name="unit_price" class="form-control @error('unit_price') is-invalid @enderror" value="{{ old('unit_price', $item->unit_price) }}" required>
-                                @error('unit_price')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold">Reorder Threshold <span class="text-danger">*</span></label>
-                                <input type="number" step="0.0001" min="0" name="reorder_level" class="form-control @error('reorder_level') is-invalid @enderror" value="{{ old('reorder_level', $item->reorder_level) }}" required>
-                                @error('reorder_level')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-12 col-md-6">
-                                <div class="form-check form-switch pt-2">
-                                    <input class="form-check-input" type="checkbox" role="switch" name="is_active" id="isActiveSwitch" value="1" {{ old('is_active', $item->is_active) ? 'checked' : '' }}>
-                                    <label class="form-check-label fw-semibold small" for="isActiveSwitch">Active in Catalog & Stock Ledger</label>
+                            <div class="col-12 pt-2">
+                                <div class="form-check form-switch p-0 d-flex align-items-center gap-3">
+                                    <input type="hidden" name="is_active" value="0">
+                                    <input class="form-check-input ms-0" type="checkbox" role="switch" name="is_active" id="isActiveSwitch" value="1" {{ old('is_active', $item->is_active ? '1' : '0') == '1' ? 'checked' : '' }} style="width: 2.75rem; height: 1.5rem; cursor: pointer;">
+                                    <label class="form-check-label fw-semibold" for="isActiveSwitch" style="cursor: pointer;">
+                                        Active in Catalog & Stock Ledger
+                                    </label>
                                 </div>
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold">Product Description & Technical Specifications</label>
-                                <textarea name="description" class="form-control @error('description') is-invalid @enderror" rows="3">{{ old('description', $item->description) }}</textarea>
-                                @error('description')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <div class="form-text text-muted mt-1 ps-1">
+                                    When enabled, this item is active for stock movements, transactions, and catalog lookups.
+                                </div>
                             </div>
                         </div>
                     </div>

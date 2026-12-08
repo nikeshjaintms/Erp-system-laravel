@@ -69,7 +69,10 @@ class DatabaseSeeder extends Seeder
             User::factory()->count(1)->suspended()->create();
         }
 
-        // 4. Record Initial ERP Activity Log
+        // 5. Seed Core Godowns
+        $this->call(GodownSeeder::class);
+
+        // 6. Record Initial ERP Activity Log
         activity()
             ->causedBy($admin)
             ->performedOn($admin)

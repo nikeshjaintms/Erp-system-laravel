@@ -24,7 +24,7 @@
         .brand-title {
             font-size: 24px;
             font-weight: bold;
-            color: #4f46e5;
+            color: #264294;
         }
         .brand-sub {
             font-size: 10px;
@@ -93,7 +93,7 @@
         .grand-total {
             font-size: 16px;
             font-weight: bold;
-            color: #4f46e5;
+            color: #264294;
             border-top: 2px solid #e5e7eb;
             padding-top: 8px !important;
         }
@@ -113,8 +113,9 @@
         <table class="header-table">
             <tr>
                 <td>
-                    <div class="brand-title">APEX ERP</div>
-                    <div class="brand-sub">Enterprise Resource Planning</div>
+                    <img src="{{ public_path('Kamdhenu industries logo.png') }}" alt="Kamdhenu Industries" style="max-height: 55px; margin-bottom: 6px; display: block;">
+                    <div class="brand-title">Kamdhenu Industries</div>
+                    <div class="brand-sub">Enterprise Resource Planning &bull; APEX ERP</div>
                     <div style="margin-top: 5px; color: #555; font-size: 11px;">
                         100 Enterprise Way, Suite 400<br>
                         Chicago, IL 60601, USA<br>

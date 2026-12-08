@@ -4,21 +4,27 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected User $admin;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        User::create([
+        $adminRole = Role::findOrCreate('Super Admin', 'web');
+        $this->admin = User::create([
             'name' => 'Sarah Jenkins',
             'email' => 'admin@apexerp.com',
             'password' => bcrypt('password'),
         ]);
+        $this->admin->assignRole($adminRole);
     }
 
     /**
@@ -40,6 +46,8 @@ class ExampleTest extends TestCase
         $response->assertSee('Welcome Back');
         $response->assertSee('Sign In to ERP Portal');
         $response->assertSee('APEX ERP');
+        $response->assertSee('Kamdhenu industries logo.png');
+        $response->assertSee('Kamdhenu industries logo white.png');
     }
 
     /**
@@ -88,9 +96,11 @@ class ExampleTest extends TestCase
      */
     public function test_admin_dashboard_returns_success(): void
     {
-        $response = $this->get('/admin');
+        $response = $this->actingAs($this->admin)->get('/admin');
         $response->assertStatus(200);
         $response->assertSee('APEX ERP');
+        $response->assertSee('Kamdhenu industries favicon.png');
+        $response->assertSee('Kamdhenu industries favicon white.png');
     }
 
     /**
@@ -98,7 +108,7 @@ class ExampleTest extends TestCase
      */
     public function test_admin_inventory_returns_success(): void
     {
-        $response = $this->get('/admin/inventory');
+        $response = $this->actingAs($this->admin)->get('/admin/inventory');
         $response->assertStatus(200);
         $response->assertSee('Inventory & Stock Management');
     }
@@ -108,7 +118,7 @@ class ExampleTest extends TestCase
      */
     public function test_admin_orders_returns_success(): void
     {
-        $response = $this->get('/admin/orders');
+        $response = $this->actingAs($this->admin)->get('/admin/orders');
         $response->assertStatus(200);
         $response->assertSee('Sales Orders');
     }
@@ -118,7 +128,7 @@ class ExampleTest extends TestCase
      */
     public function test_admin_customers_returns_success(): void
     {
-        $response = $this->get('/admin/customers');
+        $response = $this->actingAs($this->admin)->get('/admin/customers');
         $response->assertStatus(200);
         $response->assertSee('Customers & CRM');
     }
@@ -128,7 +138,7 @@ class ExampleTest extends TestCase
      */
     public function test_admin_settings_returns_success(): void
     {
-        $response = $this->get('/admin/settings');
+        $response = $this->actingAs($this->admin)->get('/admin/settings');
         $response->assertStatus(200);
         $response->assertSee('ERP System Settings');
     }
@@ -138,7 +148,7 @@ class ExampleTest extends TestCase
      */
     public function test_dompdf_invoice_download(): void
     {
-        $response = $this->get('/admin/orders/SO-2026-0042/download-pdf');
+        $response = $this->actingAs($this->admin)->get('/admin/orders/SO-2026-0042/download-pdf');
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'application/pdf');
     }
@@ -148,7 +158,7 @@ class ExampleTest extends TestCase
      */
     public function test_admin_activity_log_page(): void
     {
-        $response = $this->get('/admin/activity-log');
+        $response = $this->actingAs($this->admin)->get('/admin/activity-log');
         $response->assertStatus(200);
         $response->assertSee('System Audit & Activity Logs');
     }
@@ -158,7 +168,7 @@ class ExampleTest extends TestCase
      */
     public function test_admin_roles_page(): void
     {
-        $response = $this->get('/admin/roles');
+        $response = $this->actingAs($this->admin)->get('/admin/roles');
         $response->assertStatus(200);
         $response->assertSee('Roles & Permissions Management');
     }
@@ -168,7 +178,7 @@ class ExampleTest extends TestCase
      */
     public function test_spatie_role_assignment_on_user(): void
     {
-        $role = \Spatie\Permission\Models\Role::create(['name' => 'Store Keeper']);
+        $role = Role::create(['name' => 'Store Keeper']);
         $user = User::where('email', 'admin@apexerp.com')->first();
         $user->assignRole($role);
 
@@ -183,7 +193,7 @@ class ExampleTest extends TestCase
         $user = User::where('email', 'admin@apexerp.com')->first();
         activity()->causedBy($user)->log('Stock item adjusted manually');
 
-        $log = \Spatie\Activitylog\Models\Activity::where('description', 'Stock item adjusted manually')->first();
+        $log = Activity::where('description', 'Stock item adjusted manually')->first();
         $this->assertNotNull($log);
         $this->assertEquals('Stock item adjusted manually', $log->description);
     }

@@ -1,16 +1,23 @@
 <aside class="admin-sidebar" id="adminSidebar">
     <!-- Sidebar Header / Brand -->
-    <div class="sidebar-header">
-        <a href="{{ route('admin.dashboard') }}" class="brand-link">
-            <div class="brand-icon">
-                <i class="bi bi-grid-1x2-fill"></i>
-            </div>
-            <div class="brand-text">
-                <span class="brand-title">APEX ERP</span>
-                <span class="brand-sub">Enterprise Suite</span>
-            </div>
-        </a>
-    </div>
+   <div class="sidebar-header d-flex justify-content-center align-items-center w-100">
+    <a href="{{ route('admin.dashboard') }}"
+       class="brand-link d-flex justify-content-center align-items-center w-100"
+       title="Kamdhenu Industries">
+
+        <div class="brand-icon d-flex justify-content-center align-items-center">
+            <img src="{{ asset('Kamdhenu industries favicon.png') }}"
+                 alt="Kamdhenu Industries"
+                 class="erp-logo-light erp-brand-favicon">
+
+            <img src="{{ asset('Kamdhenu industries favicon white.png') }}"
+                 alt="Kamdhenu Industries"
+                 class="erp-logo-dark erp-brand-favicon">
+        </div>
+
+        <span class="visually-hidden">APEX ERP</span>
+    </a>
+</div>
 
     <!-- Sidebar Navigation -->
     <div class="sidebar-content">
@@ -23,12 +30,11 @@
                     <i class="bi bi-speedometer2 nav-icon"></i>
                     <span class="nav-text">Dashboard</span>
                 </span>
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0.5 nav-badge" style="font-size: 0.65rem;">Live</span>
+                
             </a>
         </div>
 
-        <!-- Operations Navigation -->
-        <div class="nav-section-title">Operations</div>
+        <div class="nav-section-title">Masters</div>
 
         <div class="nav-item">
             <a href="{{ route('admin.items.index') }}" class="nav-link-item {{ request()->routeIs('admin.items*') ? 'active' : '' }}">
@@ -38,6 +44,27 @@
                 </span>
             </a>
         </div>
+
+         <div class="nav-item">
+            <a href="{{ route('admin.godowns.index') }}" class="nav-link-item {{ request()->routeIs('admin.godowns*') ? 'active' : '' }}">
+                <span class="nav-link-main">
+                    <i class="bi bi-buildings nav-icon"></i>
+                    <span class="nav-text">Godown Master</span>
+                </span>
+            </a>
+        </div>
+
+        <div class="nav-item">
+            <a href="{{ route('admin.clients.index') }}" class="nav-link-item {{ request()->routeIs('admin.clients*') ? 'active' : '' }}">
+                <span class="nav-link-main">
+                    <i class="bi bi-people nav-icon"></i>
+                    <span class="nav-text">Client Master</span>
+                </span>
+            </a>
+        </div>
+
+        <!-- Operations Navigation -->
+        <div class="nav-section-title">Operations</div>
 
         <div class="nav-item">
             <a href="{{ route('admin.stock.index') }}" class="nav-link-item {{ request()->routeIs('admin.stock*') ? 'active' : '' }}">
@@ -49,86 +76,72 @@
         </div>
 
         <div class="nav-item">
-            <a href="{{ route('admin.orders') }}" class="nav-link-item {{ request()->routeIs('admin.orders*') ? 'active' : '' }}">
+            <a href="{{ route('admin.quotations.index') }}" class="nav-link-item {{ request()->routeIs('admin.quotations*') ? 'active' : '' }}">
                 <span class="nav-link-main">
-                    <i class="bi bi-cart3 nav-icon"></i>
-                    <span class="nav-text">Sales & Orders</span>
-                </span>
-                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0.5 nav-badge" style="font-size: 0.65rem;">+24</span>
-            </a>
-        </div>
-
-        <div class="nav-item">
-            <a href="{{ route('admin.customers') }}" class="nav-link-item {{ request()->routeIs('admin.customers*') ? 'active' : '' }}">
-                <span class="nav-link-main">
-                    <i class="bi bi-people nav-icon"></i>
-                    <span class="nav-text">Customers & CRM</span>
+                    <i class="bi bi-file-earmark-check nav-icon"></i>
+                    <span class="nav-text">Quotations</span>
                 </span>
             </a>
         </div>
 
         <div class="nav-item">
-            <a href="#procurementMenu" data-bs-toggle="collapse" class="nav-link-item {{ request()->is('admin/procurement*') ? 'active' : '' }}" role="button" aria-expanded="false">
+            <a href="{{ route('admin.work-orders.index') }}" class="nav-link-item {{ request()->routeIs('admin.work-orders*') ? 'active' : '' }}">
+                <span class="nav-link-main">
+                    <i class="bi bi-file-earmark-text nav-icon"></i>
+                    <span class="nav-text">Work Orders</span>
+                </span>
+            </a>
+        </div>
+
+        <div class="nav-item">
+            <a href="{{ route('admin.issue-to-client.index') }}" class="nav-link-item {{ request()->routeIs('admin.issue-to-client*') ? 'active' : '' }}">
                 <span class="nav-link-main">
                     <i class="bi bi-truck nav-icon"></i>
-                    <span class="nav-text">Procurement</span>
+                    <span class="nav-text">Issue To Client</span>
                 </span>
-                <i class="bi bi-chevron-down nav-arrow" style="font-size: 0.75rem;"></i>
             </a>
-            <div class="collapse" id="procurementMenu">
-                <ul class="sidebar-submenu">
-                    <li class="submenu-item">
-                        <a href="#" class="submenu-link">Purchase Orders</a>
-                    </li>
-                    <li class="submenu-item">
-                        <a href="#" class="submenu-link">Suppliers & Vendors</a>
-                    </li>
-                    <li class="submenu-item">
-                        <a href="#" class="submenu-link">Goods Received (GRN)</a>
-                    </li>
-                </ul>
-            </div>
+        </div>
+
+        <div class="nav-item">
+            <a href="{{ route('admin.receive-from-client.index') }}" class="nav-link-item {{ request()->routeIs('admin.receive-from-client*') ? 'active' : '' }}">
+                <span class="nav-link-main">
+                    <i class="bi bi-box-arrow-in-down nav-icon"></i>
+                    <span class="nav-text">Receive From Client</span>
+                </span>
+            </a>
         </div>
 
         <!-- Finance & Accounting -->
         <div class="nav-section-title">Finance</div>
 
         <div class="nav-item">
-            <a href="#financeMenu" data-bs-toggle="collapse" class="nav-link-item" role="button" aria-expanded="false">
+            @php
+                $isBillingActive = request()->routeIs('admin.billing.*')
+                    || request()->routeIs('admin.billing-notes.*')
+                    || request()->routeIs('admin.credit-notes.*')
+                    || request()->routeIs('admin.debit-notes.*');
+            @endphp
+            <a href="#financeMenu" data-bs-toggle="collapse" class="nav-link-item {{ $isBillingActive ? 'active' : '' }}" role="button" aria-expanded="{{ $isBillingActive ? 'true' : 'false' }}">
                 <span class="nav-link-main">
                     <i class="bi bi-wallet2 nav-icon"></i>
                     <span class="nav-text">Billing & Invoices</span>
                 </span>
                 <i class="bi bi-chevron-down nav-arrow" style="font-size: 0.75rem;"></i>
             </a>
-            <div class="collapse" id="financeMenu">
+            <div class="collapse {{ $isBillingActive ? 'show' : '' }}" id="financeMenu">
                 <ul class="sidebar-submenu">
                     <li class="submenu-item">
-                        <a href="#" class="submenu-link">Invoices</a>
+                        <a href="{{ route('admin.billing.index') }}" class="submenu-link {{ request()->routeIs('admin.billing.index') ? 'active' : '' }}">Invoices List</a>
                     </li>
                     <li class="submenu-item">
-                        <a href="#" class="submenu-link">Payments Received</a>
+                        <a href="{{ route('admin.credit-notes.index') }}" class="submenu-link {{ request()->routeIs('admin.credit-notes.index') ? 'active' : '' }}">Credit Notes</a>
                     </li>
+    
                     <li class="submenu-item">
-                        <a href="#" class="submenu-link">Expenses & Petty Cash</a>
-                    </li>
-                    <li class="submenu-item">
-                        <a href="#" class="submenu-link">Tax Reports (GST/VAT)</a>
-                    </li>
+                        <a href="{{ route('admin.debit-notes.index') }}" class="submenu-link {{ request()->routeIs('admin.debit-notes.index') ? 'active' : '' }}">Debit Notes</a>
+                    </li>                 
                 </ul>
             </div>
-        </div>
-
-        <!-- HR & Workforce -->
-        <div class="nav-section-title">Human Resources</div>
-
-        <div class="nav-item">
-            <a href="#" class="nav-link-item">
-                <span class="nav-link-main">
-                    <i class="bi bi-person-badge nav-icon"></i>
-                    <span class="nav-text">Staff & Payroll</span>
-                </span>
-            </a>
         </div>
 
         <!-- System Administration -->
@@ -172,14 +185,22 @@
     </div>
 
     <!-- Sidebar Footer -->
+    @php
+        $sidebarUser = auth()->user();
+        $sidebarName = $sidebarUser?->name ?? 'Administrator';
+        $sidebarRole = $sidebarUser?->roles?->first()?->name ?? 'Super Administrator';
+        $sidebarInitials = strtoupper(substr($sidebarName, 0, 2));
+    @endphp
     <div class="sidebar-footer">
         <div class="user-mini-card">
-            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Admin User" class="user-avatar">
-            <div class="user-info">
-                <div class="user-name">Sarah Jenkins</div>
-                <div class="user-role">Super Administrator</div>
+            <div class="user-avatar rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center shadow-sm" style="width: 36px; height: 36px; font-size: 0.8rem; flex-shrink: 0;" title="{{ $sidebarName }} ({{ $sidebarRole }})">
+                {{ $sidebarInitials }}
             </div>
-            <div class="d-flex align-items-center gap-1 ms-auto">
+            <div class="user-info">
+                <div class="user-name text-truncate" style="max-width: 130px;" title="{{ $sidebarName }}">{{ $sidebarName }}</div>
+                <div class="user-role text-truncate" style="max-width: 130px;" title="{{ $sidebarRole }}">{{ $sidebarRole }}</div>
+            </div>
+            <div class="sidebar-user-actions d-flex align-items-center gap-1 ms-auto">
                 <a href="{{ route('admin.settings') }}" class="text-white-50 hover-text-white p-1" title="Quick Settings">
                     <i class="bi bi-gear"></i>
                 </a>

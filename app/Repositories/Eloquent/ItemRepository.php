@@ -166,4 +166,12 @@ class ItemRepository implements ItemRepositoryInterface
             ->where('current_stock', '<=', 0)
             ->count();
     }
+
+    /**
+     * Delete an item.
+     */
+    public function delete(Item $item): bool
+    {
+        return (bool) $item->delete();
+    }
 }

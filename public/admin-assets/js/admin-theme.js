@@ -31,11 +31,45 @@
     function applyTheme(theme) {
         document.documentElement.setAttribute('data-bs-theme', theme);
         const themeIcon = document.getElementById('themeIcon');
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+
         if (themeIcon) {
             if (theme === 'dark') {
-                themeIcon.className = 'bi bi-moon-stars-fill text-warning';
-            } else {
+                // In Dark mode: show Sun icon to switch to Light mode
                 themeIcon.className = 'bi bi-sun-fill text-warning';
+                if (themeToggleBtn) {
+                    themeToggleBtn.setAttribute('title', 'Switch to Light Mode');
+                    themeToggleBtn.setAttribute('aria-label', 'Switch to Light Mode');
+                    if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                        const tt = bootstrap.Tooltip.getInstance(themeToggleBtn);
+                        if (tt && typeof tt.setContent === 'function') {
+                            tt.setContent({ '.tooltip-inner': 'Switch to Light Mode' });
+                        }
+                    }
+                }
+            } else {
+                // In Light mode: show Moon icon to switch to Dark mode
+                themeIcon.className = 'bi bi-moon-stars-fill text-primary';
+                if (themeToggleBtn) {
+                    themeToggleBtn.setAttribute('title', 'Switch to Dark Mode');
+                    themeToggleBtn.setAttribute('aria-label', 'Switch to Dark Mode');
+                    if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                        const tt = bootstrap.Tooltip.getInstance(themeToggleBtn);
+                        if (tt && typeof tt.setContent === 'function') {
+                            tt.setContent({ '.tooltip-inner': 'Switch to Dark Mode' });
+                        }
+                    }
+                }
+            }
+        }
+
+        // Dynamically update favicon based on active theme
+        const appFavicon = document.getElementById('appFavicon');
+        if (appFavicon) {
+            const darkUrl = appFavicon.getAttribute('data-dark-href');
+            const lightUrl = appFavicon.getAttribute('data-light-href');
+            if (darkUrl && lightUrl) {
+                appFavicon.href = theme === 'dark' ? darkUrl : lightUrl;
             }
         }
     }
@@ -125,6 +159,35 @@
         });
     }
 
+    // Auto-dismiss alert-dismissible flash & status messages after 5 seconds
+    function initAutoDismissAlerts() {
+        const alerts = document.querySelectorAll('.alert.alert-dismissible');
+        if (!alerts.length) return;
+
+        alerts.forEach(function (alertEl) {
+            if (alertEl.dataset.autoDismissBound === 'true') return;
+            alertEl.dataset.autoDismissBound = 'true';
+
+            const delayAttr = parseInt(alertEl.getAttribute('data-auto-dismiss'), 10);
+            const delay = !isNaN(delayAttr) && delayAttr > 0 ? delayAttr : 5000;
+
+            window.setTimeout(function () {
+                if (!document.body.contains(alertEl)) return;
+
+                if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                    bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                } else {
+                    alertEl.classList.remove('show');
+                    window.setTimeout(function () {
+                        if (alertEl.parentNode) {
+                            alertEl.parentNode.removeChild(alertEl);
+                        }
+                    }, 150);
+                }
+            }, delay);
+        });
+    }
+
     // DOM Ready
     document.addEventListener('DOMContentLoaded', function () {
         initTheme();
@@ -132,5 +195,6 @@
         initBootstrapComponents();
         initSearchShortcut();
         initTableDropdowns();
+        initAutoDismissAlerts();
     });
 })();

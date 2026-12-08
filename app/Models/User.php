@@ -24,6 +24,15 @@ class User extends Authenticatable
     use CausesActivity, HasFactory, HasRoles, LogsActivity, Notifiable, SoftDeletes;
 
     /**
+     * Default model attributes.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => UserStatus::ACTIVE->value,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

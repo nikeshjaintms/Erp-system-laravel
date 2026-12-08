@@ -20,6 +20,7 @@ class StockMovement extends Model
      */
     protected $fillable = [
         'item_id',
+        'godown_id',
         'type',
         'adjustment_direction',
         'quantity',
@@ -29,6 +30,20 @@ class StockMovement extends Model
         'remarks',
         'created_by',
     ];
+
+    /**
+     * Enforce immutable stock movement ledger at model level.
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (): void {
+            throw new \LogicException('Stock movements ledger is immutable and cannot be modified.');
+        });
+
+        static::deleting(function (): void {
+            throw new \LogicException('Stock movements ledger is immutable and cannot be deleted.');
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -53,6 +68,16 @@ class StockMovement extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(Item::class);
+    }
+
+    /**
+     * The godown associated with this stock movement.
+     *
+     * @return BelongsTo<Godown, $this>
+     */
+    public function godown(): BelongsTo
+    {
+        return $this->belongsTo(Godown::class);
     }
 
     /**

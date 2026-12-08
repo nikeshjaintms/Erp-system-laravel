@@ -78,4 +78,9 @@ interface ItemRepositoryInterface
      * Count of items completely out of stock.
      */
     public function outOfStockCount(): int;
+
+    /**
+     * Delete an item.
+     */
+    public function delete(Item $item): bool;
 }

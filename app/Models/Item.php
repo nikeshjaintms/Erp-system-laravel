@@ -60,6 +60,46 @@ class Item extends Model
     }
 
     /**
+     * Per-godown stock balances for this item.
+     *
+     * @return HasMany<ItemGodownStock, $this>
+     */
+    public function godownStocks(): HasMany
+    {
+        return $this->hasMany(ItemGodownStock::class, 'item_id');
+    }
+
+    public function clientIssueItems(): HasMany
+    {
+        return $this->hasMany(ClientIssueItem::class, 'item_id');
+    }
+
+    public function clientReceiveItems(): HasMany
+    {
+        return $this->hasMany(ClientReceiveItem::class, 'item_id');
+    }
+
+    public function workOrderItems(): HasMany
+    {
+        return $this->hasMany(WorkOrderItem::class, 'item_id');
+    }
+
+    public function quotationItems(): HasMany
+    {
+        return $this->hasMany(QuotationItem::class, 'item_id');
+    }
+
+    public function billingInvoiceItems(): HasMany
+    {
+        return $this->hasMany(BillingInvoiceItem::class, 'item_id');
+    }
+
+    public function billingNoteItems(): HasMany
+    {
+        return $this->hasMany(BillingNoteItem::class, 'item_id');
+    }
+
+    /**
      * Scope items whose current stock is at or below their reorder level.
      *
      * @param  Builder<Item>  $query

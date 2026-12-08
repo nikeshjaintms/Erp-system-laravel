@@ -48,172 +48,70 @@
         </div>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
-            <i class="bi bi-check-circle-fill fs-5"></i>
-            <div>{{ session('success') }}</div>
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    <!-- Search & Filters Toolbar -->
-    <div class="card-erp mb-4">
-        <div class="card-body p-3">
-            <form method="GET" action="{{ route('admin.items.index') }}" class="row g-2 align-items-center">
-                <div class="col-12 col-md-4">
-                    <div class="input-group">
-                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                        <input type="text" name="search" class="form-control border-start-0" placeholder="Search by name, SKU or category..." value="{{ $filters['search'] ?? '' }}">
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <select name="category" class="form-select">
-                        <option value="">All Categories</option>
-                        @foreach($categories as $category)
-                            <option value="{{ $category }}" {{ ($filters['category'] ?? '') === $category ? 'selected' : '' }}>
-                                {{ $category }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-6 col-md-2">
-                    <select name="status" class="form-select">
-                        <option value="">All Statuses</option>
-                        <option value="active" {{ ($filters['status'] ?? '') === 'active' ? 'selected' : '' }}>Active</option>
-                        <option value="inactive" {{ ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' }}>Inactive</option>
-                        <option value="low_stock" {{ ($filters['status'] ?? '') === 'low_stock' ? 'selected' : '' }}>Low Stock</option>
-                        <option value="out_of_stock" {{ ($filters['status'] ?? '') === 'out_of_stock' ? 'selected' : '' }}>Out of Stock</option>
-                    </select>
-                </div>
-                <div class="col-12 col-md-3 d-flex justify-content-md-end gap-2">
-                    <button type="submit" class="btn btn-outline-erp flex-grow-1 flex-md-grow-0 d-flex align-items-center justify-content-center gap-1">
-                        <i class="bi bi-filter"></i> Filter
-                    </button>
-                    @if(!empty($filters['search']) || !empty($filters['category']) || !empty($filters['status']))
-                        <a href="{{ route('admin.items.index') }}" class="btn btn-outline-secondary d-flex align-items-center gap-1">
-                            <i class="bi bi-arrow-clockwise"></i> Reset
-                        </a>
-                    @endif
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Items Master Table -->
+    <!-- Items Master Data Table -->
     <div class="card-erp">
         <div class="card-header d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
                 <i class="bi bi-box-seam text-primary"></i>
                 <span class="fw-semibold">Master Items Registry</span>
             </div>
-            <div class="small text-muted">Showing {{ $items->firstItem() ?? 0 }} - {{ $items->lastItem() ?? 0 }} of {{ $items->total() }} items</div>
         </div>
-        <div class="table-responsive">
-            <table class="table table-erp align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th style="width: 50px;">#</th>
-                        <th>Item Details</th>
-                        <th>Category</th>
-                        <th>Unit</th>
-                        <th class="text-end">Cost Price</th>
-                        <th class="text-end">Unit Price</th>
-                        <th class="text-end">Current Stock</th>
-                        <th>Status</th>
-                        <th class="text-end" style="width: 140px;">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($items as $item)
+        <div class="p-3">
+            <div class="table-responsive">
+                <table id="itemsDataTable" class="table table-erp table-hover align-middle mb-0 w-100">
+                    <thead>
                         <tr>
-                            <td>
-                                <span class="font-monospace text-muted small">{{ $item->id }}</span>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="stat-icon primary p-2 rounded" style="width: 38px; height: 38px; font-size: 1rem; flex-shrink: 0;">
-                                        <i class="bi bi-box-seam"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-bold">{{ $item->name }}</div>
-                                        <span class="font-monospace small text-primary">{{ $item->item_code }}</span>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                @if($item->category)
-                                    <span class="badge bg-light text-dark border">{{ $item->category }}</span>
-                                @else
-                                    <span class="text-muted small">—</span>
-                                @endif
-                            </td>
-                            <td>
-                                <span class="badge bg-secondary-subtle text-dark border border-secondary-subtle font-monospace">{{ $item->unit }}</span>
-                            </td>
-                            <td class="text-end font-monospace text-muted">
-                                ${{ number_format((float) $item->cost_price, 2) }}
-                            </td>
-                            <td class="text-end font-monospace fw-bold text-dark">
-                                ${{ number_format((float) $item->unit_price, 2) }}
-                            </td>
-                            <td class="text-end">
-                                <span class="fw-bold {{ (float) $item->current_stock <= (float) $item->reorder_level ? 'text-danger' : 'text-success' }}">
-                                    {{ number_format((float) $item->current_stock, 2) }}
-                                </span>
-                                <div class="text-muted" style="font-size: 0.75rem;">Min: {{ number_format((float) $item->reorder_level, 2) }}</div>
-                            </td>
-                            <td>
-                                @if($item->is_active)
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Active</span>
-                                @else
-                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill">Inactive</span>
-                                @endif
-                            </td>
-                            <td class="text-end">
-                                <div class="btn-group btn-group-sm">
-                                    <a href="{{ route('admin.stock.history', $item) }}" class="btn btn-outline-erp" title="Stock Movement Ledger" data-bs-toggle="tooltip">
-                                        <i class="bi bi-clock-history"></i>
-                                    </a>
-                                    <a href="{{ route('admin.stock.adjust.form', $item) }}" class="btn btn-outline-erp" title="Stock Adjustment" data-bs-toggle="tooltip">
-                                        <i class="bi bi-plus-slash-minus"></i>
-                                    </a>
-                                    <a href="{{ route('admin.items.edit', $item) }}" class="btn btn-outline-secondary" title="Edit Item" data-bs-toggle="tooltip">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <form action="{{ route('admin.items.destroy', $item) }}" method="POST" class="d-inline" onsubmit="return confirm('Toggle active status for this item?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-secondary" title="{{ $item->is_active ? 'Deactivate' : 'Activate' }}">
-                                            <i class="bi {{ $item->is_active ? 'bi-toggle-on text-success' : 'bi-toggle-off text-muted' }}"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
+                            <th style="width: 50px;">#</th>
+                            <th style="width: 140px;">Item Code</th>
+                            <th>Item Name</th>
+                            <th class="text-end" style="width: 140px;">Current Stock</th>
+                            <th style="width: 100px;">Status</th>
+                            <th class="text-end" style="width: 160px;">Actions</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="9" class="text-center py-5">
-                                <div class="text-muted">
-                                    <i class="bi bi-box-seam display-6 d-block mb-3 text-secondary"></i>
-                                    <h6 class="fw-bold">No items found</h6>
-                                    <p class="small mb-3">No inventory master records match your search or filter criteria.</p>
-                                    <a href="{{ route('admin.items.create') }}" class="btn btn-primary-erp btn-sm">
-                                        <i class="bi bi-plus-lg me-1"></i> Register New Item
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        @if($items->hasPages())
-            <div class="card-footer bg-transparent border-top p-3 d-flex justify-content-between align-items-center">
-                <div class="small text-muted">
-                    Page {{ $items->currentPage() }} of {{ $items->lastPage() }}
-                </div>
-                {{ $items->links() }}
+                    </thead>
+                    <tbody></tbody>
+                </table>
             </div>
-        @endif
+        </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    $(document).ready(function() {
+        $('#itemsDataTable').DataTable({
+            processing: true,
+            serverSide: true,
+            pageLength: 10,
+            lengthMenu: [[5, 10, 25, 50, 100], [5, 10, 25, 50, 100]],
+            ajax: {
+                url: '{{ route('admin.items.index') }}',
+                type: 'GET'
+            },
+            order: [[0, 'desc']],
+            columns: [
+                { data: 'id', name: 'id' },
+                { data: 'item_code', name: 'item_code' },
+                { data: 'name', name: 'name' },
+                { data: 'current_stock', name: 'current_stock', className: 'text-end' },
+                { data: 'status', name: 'status', orderable: false, searchable: false },
+                { data: 'actions', name: 'actions', orderable: false, searchable: false, className: 'text-end' }
+            ],
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search by SKU or Item Name...",
+                lengthMenu: "Show _MENU_ entries",
+                processing: '<div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div> Loading catalog...',
+                emptyTable: "No items registered in catalog yet.",
+                zeroRecords: "No matching items found.",
+                paginate: {
+                    first: '<i class="bi bi-chevron-double-left"></i>',
+                    previous: '<i class="bi bi-chevron-left me-1"></i> Prev',
+                    next: 'Next <i class="bi bi-chevron-right ms-1"></i>',
+                    last: '<i class="bi bi-chevron-double-right"></i>'
+                }
+            }
+        });
+    });
+</script>
+@endpush

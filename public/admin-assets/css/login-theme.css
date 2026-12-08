@@ -11,8 +11,8 @@
     --auth-muted: #64748b;
     --auth-input-bg: #ffffff;
     --auth-input-border: #cbd5e1;
-    --auth-input-focus-border: #4f46e5;
-    --auth-input-focus-ring: rgba(79, 70, 229, 0.12);
+    --auth-input-focus-border: #264294;
+    --auth-input-focus-ring: rgba(38, 66, 148, 0.15);
 }
 
 [data-bs-theme="dark"] {
@@ -23,8 +23,8 @@
     --auth-muted: #94a3b8;
     --auth-input-bg: #0f172a;
     --auth-input-border: #334155;
-    --auth-input-focus-border: #6366f1;
-    --auth-input-focus-ring: rgba(99, 102, 241, 0.2);
+    --auth-input-focus-border: #009fe3;
+    --auth-input-focus-ring: rgba(0, 159, 227, 0.25);
 }
 
 /* Page Viewport */
@@ -32,6 +32,13 @@
     min-height: 100vh;
     width: 100%;
     background-color: var(--auth-bg);
+    background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.48), rgba(38, 66, 148, 0.36)),
+        url('../img/login-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -41,26 +48,74 @@
     transition: background-color 0.25s ease;
 }
 
+[data-bs-theme="dark"] .login-viewport {
+    background-image:
+        linear-gradient(135deg, rgba(9, 13, 22, 0.78), rgba(15, 23, 42, 0.68)),
+        url('../img/login-bg.jpg');
+}
+
 /* Top Right Corner Theme Switcher */
 .theme-corner-btn {
     position: absolute;
     top: 1.5rem;
     right: 1.5rem;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+}
+
+[data-bs-theme="dark"] .theme-corner-btn {
+    background: rgba(17, 24, 39, 0.85);
+    border-color: rgba(255, 255, 255, 0.14);
 }
 
 /* Centered Auth Card */
 .auth-card-clean {
     width: 100%;
     max-width: 440px;
-    background-color: var(--auth-card-bg);
-    border: 1px solid var(--auth-card-border);
-    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 18px;
     padding: 2.5rem 2.25rem;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.38), 0 8px 20px -6px rgba(15, 23, 42, 0.18);
 }
 
 [data-bs-theme="dark"] .auth-card-clean {
-    box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.5);
+    background-color: rgba(17, 24, 39, 0.9);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 55px -12px rgba(0, 0, 0, 0.68);
+}
+
+/* Theme-aware ERP Logo System */
+.erp-logo-light {
+    display: inline-block;
+}
+.erp-logo-dark {
+    display: none !important;
+}
+
+[data-bs-theme="dark"] .erp-logo-light {
+    display: none !important;
+}
+[data-bs-theme="dark"] .erp-logo-dark {
+    display: inline-block !important;
+}
+
+.erp-login-logo {
+    max-height: 60px;
+    max-width: 280px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: transform 0.25s ease;
+}
+
+.erp-login-logo:hover {
+    transform: scale(1.03);
 }
 
 /* Brand Header */
@@ -146,33 +201,35 @@
     color: var(--auth-text);
 }
 
-/* Primary Action Button */
+/* Primary Action Button - Kamdhenu Brand Gradient */
 .btn-submit-human {
     width: 100%;
     height: 46px;
     border-radius: 10px;
-    background-color: #4f46e5;
-    border: 1px solid #4f46e5;
+    background: linear-gradient(135deg, #264294, #009fe3);
+    border: none;
     color: #ffffff;
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    box-shadow: 0 3px 10px rgba(38, 66, 148, 0.3);
 }
 
 .btn-submit-human:hover {
-    background-color: #4338ca;
-    border-color: #4338ca;
+    background: linear-gradient(135deg, #1b2f6b, #0288c7);
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    box-shadow: 0 5px 16px rgba(38, 66, 148, 0.42);
+    transform: translateY(-1px);
 }
 
 .login-footer-copy {
     margin-top: 1.5rem;
     font-size: 0.8rem;
-    color: var(--auth-muted);
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     text-align: center;
 }
