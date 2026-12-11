@@ -855,4 +855,46 @@ class ClientReceiveTest extends TestCase
             ->assertRedirect(route('admin.receive-from-client.index'));
         $this->assertEquals(40.0, (float) $item->refresh()->current_stock);
     }
+
+    public function test_receive_create_renders_time_pickers_and_strict_validation(): void
+    {
+        $page = $this->actingAs($this->user)->get(route('admin.receive-from-client.create'));
+        $page->assertOk()
+            ->assertSee('<input type="time"', false)
+            ->assertSee('name="truck_in_time"', false)
+            ->assertSee('name="truck_out_time"', false)
+            ->assertSee('name="time_out_dispatch"', false)
+            ->assertSee('<select name="sending_state"', false)
+            ->assertSee('Gujarat')
+            ->assertSee('Maharashtra')
+            ->assertSee('erp-time-picker')
+            ->assertSee('erp-decimal-only')
+            ->assertSee('erp-integer-only');
+
+        $client = clients::factory()->create();
+        $item = Item::factory()->create(['current_stock' => 50, 'is_active' => true]);
+
+        $badResp = $this->actingAs($this->user)->post(route('admin.receive-from-client.store'), [
+            'receive_no' => 'SHR-VAL-CHECK',
+            'date' => now()->toDateString(),
+            'client_id' => $client->id,
+            'godown' => 'SUMIT SHUTTERING STORE(GJ)',
+            ...$this->validDetailsPayload(),
+            'transporter_gst_no' => 'INVALID-GST',
+            'truck_in_time' => '9999',
+            'driver_mobile_no' => '12345',
+            'driver_aadhaar_no' => '12345',
+            'items' => [
+                ['item_id' => $item->id, 'quantity' => 5, 'rejected_qty' => 8],
+            ],
+        ]);
+
+        $badResp->assertSessionHasErrors([
+            'transporter_gst_no',
+            'truck_in_time',
+            'driver_mobile_no',
+            'driver_aadhaar_no',
+            'items.0.rejected_qty',
+        ]);
+    }
 }

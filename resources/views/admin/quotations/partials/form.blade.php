@@ -237,7 +237,7 @@
         <div class="d-flex align-items-center gap-2">
             <div class="input-group input-group-sm" style="width: 170px;">
                 <span class="input-group-text bg-light">Default Days</span>
-                <input type="number" id="bulkDaysInput" class="form-control text-end font-monospace" value="30">
+                <input type="text" inputmode="numeric" id="bulkDaysInput" class="form-control text-end font-monospace qt-integer" value="30">
                 <button type="button" class="btn btn-outline-secondary" id="btnApplyDaysAll" title="Apply days to all rows">Apply</button>
             </div>
             <button type="button" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1 shadow-sm" id="btnAddRow">
@@ -286,7 +286,7 @@
                             <div class="d-inline-flex align-items-center gap-1 justify-content-end">
                                 <span>GST @</span>
                                 <div>
-                                    <input type="text" inputmode="decimal" name="gst_rate" id="gstRateInput" class="form-control form-control-sm text-end font-monospace fw-bold d-inline-block @error('gst_rate') is-invalid @enderror" style="width: 68px;" value="{{ $gstRate }}">
+                                    <input type="text" inputmode="decimal" name="gst_rate" id="gstRateInput" class="form-control form-control-sm text-end font-monospace fw-bold d-inline-block qt-decimal @error('gst_rate') is-invalid @enderror" style="width: 68px;" value="{{ $gstRate }}">
                                     <div class="invalid-feedback text-end" id="err_gst_rate">@error('gst_rate'){{ $message }}@else Must be 0-100.@enderror</div>
                                 </div>
                                 <span>%</span>
@@ -634,6 +634,47 @@
                 }
             });
 
+            $(document).on('keydown', '.qt-decimal, .qt-integer', function(e) {
+                const allowedKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+                if (allowedKeys.includes(e.key) || e.ctrlKey || e.metaKey) {
+                    return;
+                }
+                const isIntegerOnly = $(this).hasClass('qt-integer');
+                if (/^[0-9]$/.test(e.key)) {
+                    return;
+                }
+                if (!isIntegerOnly && e.key === '.') {
+                    const val = $(this).val() || '';
+                    const selStart = this.selectionStart ?? val.length;
+                    const selEnd = this.selectionEnd ?? val.length;
+                    const nextVal = val.slice(0, selStart) + '.' + val.slice(selEnd);
+                    if ((nextVal.match(/\./g) || []).length <= 1) {
+                        return;
+                    }
+                }
+                e.preventDefault();
+            });
+
+            $(document).on('input', '.qt-decimal', function() {
+                const raw = $(this).val() || '';
+                let cleaned = raw.replace(/[^0-9.]/g, '');
+                const dotIdx = cleaned.indexOf('.');
+                if (dotIdx !== -1) {
+                    cleaned = cleaned.slice(0, dotIdx + 1) + cleaned.slice(dotIdx + 1).replace(/\./g, '');
+                }
+                if (raw !== cleaned) {
+                    $(this).val(cleaned);
+                }
+            });
+
+            $(document).on('input', '.qt-integer', function() {
+                const raw = $(this).val() || '';
+                const cleaned = raw.replace(/[^0-9]/g, '');
+                if (raw !== cleaned) {
+                    $(this).val(cleaned);
+                }
+            });
+
             $(document).on('input', '.row-qty, .row-rate, .row-loss, .row-days, .row-security, .row-weight, #gstRateInput', function() {
                 recalcQuotation();
             });
@@ -677,30 +718,30 @@
                         <div class="invalid-feedback">Item Name is required.</div>
                     </td>
                     <td>
-                        <input type="text" inputmode="decimal" name="items[${idx}][quantity]" class="form-control form-control-sm text-end font-monospace row-qty" value="${qty}">
+                        <input type="text" inputmode="decimal" name="items[${idx}][quantity]" class="form-control form-control-sm text-end font-monospace row-qty qt-decimal" value="${qty}">
                         <div class="invalid-feedback">Qty &gt; 0 required.</div>
                     </td>
                     <td>
-                        <input type="text" inputmode="decimal" name="items[${idx}][rate_rpd]" class="form-control form-control-sm text-end font-monospace row-rate" value="${rate}">
+                        <input type="text" inputmode="decimal" name="items[${idx}][rate_rpd]" class="form-control form-control-sm text-end font-monospace row-rate qt-decimal" value="${rate}">
                         <div class="invalid-feedback">Rate &gt;= 0 required.</div>
                     </td>
                     <td>
-                        <input type="text" inputmode="decimal" name="items[${idx}][loss_charge]" class="form-control form-control-sm text-end font-monospace row-loss" value="${loss}">
+                        <input type="text" inputmode="decimal" name="items[${idx}][loss_charge]" class="form-control form-control-sm text-end font-monospace row-loss qt-decimal" value="${loss}">
                         <div class="invalid-feedback">Must be &gt;= 0.</div>
                     </td>
                     <td>
-                        <input type="text" inputmode="numeric" name="items[${idx}][days]" class="form-control form-control-sm text-end font-monospace row-days" value="${defaultDays}">
+                        <input type="text" inputmode="numeric" name="items[${idx}][days]" class="form-control form-control-sm text-end font-monospace row-days qt-integer" value="${defaultDays}">
                         <div class="invalid-feedback">Days &gt;= 1 required.</div>
                     </td>
                     <td>
                         <input type="text" class="form-control form-control-sm text-end font-monospace fw-bold bg-light row-rental" value="0.00" readonly>
                     </td>
                     <td>
-                        <input type="text" inputmode="decimal" name="items[${idx}][security_amt]" class="form-control form-control-sm text-end font-monospace row-security" value="${sec}">
+                        <input type="text" inputmode="decimal" name="items[${idx}][security_amt]" class="form-control form-control-sm text-end font-monospace row-security qt-decimal" value="${sec}">
                         <div class="invalid-feedback">Must be &gt;= 0.</div>
                     </td>
                     <td>
-                        <input type="text" inputmode="decimal" name="items[${idx}][weight]" class="form-control form-control-sm text-end font-monospace row-weight" value="${wt}">
+                        <input type="text" inputmode="decimal" name="items[${idx}][weight]" class="form-control form-control-sm text-end font-monospace row-weight qt-decimal" value="${wt}">
                         <div class="invalid-feedback">Must be &gt;= 0.</div>
                     </td>
                     <td>

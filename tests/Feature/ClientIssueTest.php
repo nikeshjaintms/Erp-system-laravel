@@ -868,4 +868,53 @@ class ClientIssueTest extends TestCase
             ->assertRedirect(route('admin.issue-to-client.index'));
         $this->assertEquals(50.0, (float) $activeItem->refresh()->current_stock);
     }
+
+    public function test_issue_create_renders_time_pickers_and_numeric_guards(): void
+    {
+        $page = $this->actingAs($this->user)->get(route('admin.issue-to-client.create'));
+        $page->assertOk()
+            ->assertSee('<input type="time"', false)
+            ->assertSee('name="truck_in_time"', false)
+            ->assertSee('name="truck_out_time"', false)
+            ->assertSee('name="time_out_dispatch"', false)
+            ->assertSee('<select name="sending_state"', false)
+            ->assertSee('Gujarat')
+            ->assertSee('Maharashtra')
+            ->assertSee('erp-time-picker')
+            ->assertSee('erp-decimal-only')
+            ->assertSee('erp-integer-only');
+
+        $client = clients::factory()->create();
+        $item = Item::factory()->create(['current_stock' => 50, 'is_active' => true]);
+
+        $badResp = $this->actingAs($this->user)->post(route('admin.issue-to-client.store'), [
+            'issue_no' => 'SHI-NUM-CHECK',
+            'date' => now()->toDateString(),
+            'client_id' => $client->id,
+            'godown' => 'SUMIT SHUTTERING STORE(GJ)',
+            ...$this->validDetailsPayload(),
+            'transporter_gst_no' => '23434RERER',
+            'truck_in_time' => '2323',
+            'truck_out_time' => '323',
+            'time_out_dispatch' => '323',
+            'distance_km' => 'abc',
+            'total_weight_kg' => 'xyz',
+            'driver_mobile_no' => '98765',
+            'driver_aadhaar_no' => '1234ABCD9012',
+            'items' => [
+                ['item_id' => $item->id, 'quantity' => 1, 'rate' => 100],
+            ],
+        ]);
+
+        $badResp->assertSessionHasErrors([
+            'transporter_gst_no',
+            'truck_in_time',
+            'truck_out_time',
+            'time_out_dispatch',
+            'distance_km',
+            'total_weight_kg',
+            'driver_mobile_no',
+            'driver_aadhaar_no',
+        ]);
+    }
 }

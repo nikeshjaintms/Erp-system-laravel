@@ -447,12 +447,14 @@
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Sending State <span class="text-danger">*</span></label>
-                            <input type="text" name="sending_state" class="form-control form-control-sm @error('sending_state') is-invalid @enderror" placeholder="e.g. Gujarat" value="{{ old('sending_state') }}">
+                            <select name="sending_state" class="form-select form-select-sm @error('sending_state') is-invalid @enderror">
+                                @include('layouts.partials.indian-states-options', ['selected' => old('sending_state')])
+                            </select>
                             <div class="invalid-feedback">@error('sending_state') {{ $message }} @else The Sending State field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Distance (km) <span class="text-danger">*</span></label>
-                            <input type="number" step="0.1" min="0" name="distance_km" class="form-control form-control-sm font-monospace @error('distance_km') is-invalid @enderror" placeholder="0.0" value="{{ old('distance_km') }}">
+                            <input type="text" inputmode="decimal" name="distance_km" class="form-control form-control-sm font-monospace erp-decimal-only @error('distance_km') is-invalid @enderror" placeholder="0.0" value="{{ old('distance_km') }}">
                             <div class="invalid-feedback">@error('distance_km') {{ $message }} @else The Distance (km) field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
@@ -483,23 +485,23 @@
                         </div>
                         <div class="col-12 col-md-4">
                             <label class="form-label small fw-semibold text-muted mb-1">Total Weight(KG) <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="total_weight_kg" id="inputTotalWeightKg" class="form-control form-control-sm font-monospace text-end @error('total_weight_kg') is-invalid @enderror" placeholder="0.00" value="{{ old('total_weight_kg') }}">
+                            <input type="text" inputmode="decimal" name="total_weight_kg" id="inputTotalWeightKg" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('total_weight_kg') is-invalid @enderror" placeholder="0.00" value="{{ old('total_weight_kg') }}">
                             <div class="invalid-feedback">@error('total_weight_kg') {{ $message }} @else The Total Weight (KG) field is required. @enderror</div>
                         </div>
 
                         <div class="col-12 col-md-3">
                             <label class="form-label small fw-semibold text-muted mb-1">Truck In Time <span class="text-danger">*</span></label>
-                            <input type="text" name="truck_in_time" class="form-control form-control-sm @error('truck_in_time') is-invalid @enderror" placeholder="e.g. 10:00 AM" value="{{ old('truck_in_time') }}">
+                            @include('layouts.partials.time-picker-input', ['name' => 'truck_in_time', 'id' => 'truckInTimeInput'])
                             <div class="invalid-feedback">@error('truck_in_time') {{ $message }} @else The Truck In Time field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
                             <label class="form-label small fw-semibold text-muted mb-1">Truck Out Time <span class="text-danger">*</span></label>
-                            <input type="text" name="truck_out_time" class="form-control form-control-sm @error('truck_out_time') is-invalid @enderror" placeholder="e.g. 11:00 AM" value="{{ old('truck_out_time') }}">
+                            @include('layouts.partials.time-picker-input', ['name' => 'truck_out_time', 'id' => 'truckOutTimeInput'])
                             <div class="invalid-feedback">@error('truck_out_time') {{ $message }} @else The Truck Out Time field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
                             <label class="form-label small fw-semibold text-muted mb-1">Time Out Dispatch <span class="text-danger">*</span></label>
-                            <input type="text" name="time_out_dispatch" class="form-control form-control-sm @error('time_out_dispatch') is-invalid @enderror" placeholder="e.g. 11:30 AM" value="{{ old('time_out_dispatch') }}">
+                            @include('layouts.partials.time-picker-input', ['name' => 'time_out_dispatch', 'id' => 'timeOutDispatchInput'])
                             <div class="invalid-feedback">@error('time_out_dispatch') {{ $message }} @else The Time Out Dispatch field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
@@ -532,12 +534,12 @@
                                 </div>
                                 <div class="col-12 col-md-6">
                                     <label class="form-label small fw-semibold text-muted mb-1">Driver Mobile No <span class="text-danger">*</span></label>
-                                    <input type="text" name="driver_mobile_no" class="form-control form-control-sm font-monospace @error('driver_mobile_no') is-invalid @enderror" placeholder="10 Digit Mobile" value="{{ old('driver_mobile_no') }}">
+                                    <input type="text" inputmode="numeric" maxlength="10" name="driver_mobile_no" class="form-control form-control-sm font-monospace erp-integer-only @error('driver_mobile_no') is-invalid @enderror" placeholder="10 Digit Mobile" value="{{ old('driver_mobile_no') }}">
                                     <div class="invalid-feedback">@error('driver_mobile_no') {{ $message }} @else The Driver Mobile No field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
                                     <label class="form-label small fw-semibold text-muted mb-1">Driver Aadhaar No <span class="text-danger">*</span></label>
-                                    <input type="text" name="driver_aadhaar_no" class="form-control form-control-sm font-monospace @error('driver_aadhaar_no') is-invalid @enderror" placeholder="12 Digit Aadhaar" value="{{ old('driver_aadhaar_no') }}">
+                                    <input type="text" inputmode="numeric" maxlength="12" name="driver_aadhaar_no" class="form-control form-control-sm font-monospace erp-integer-only @error('driver_aadhaar_no') is-invalid @enderror" placeholder="12 Digit Aadhaar" value="{{ old('driver_aadhaar_no') }}">
                                     <div class="invalid-feedback">@error('driver_aadhaar_no') {{ $message }} @else The Driver Aadhaar No field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
@@ -707,74 +709,74 @@
                     <div class="row g-3">
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Cartage <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="cartage" class="form-control form-control-sm font-monospace text-end @error('cartage') is-invalid @enderror" placeholder="0.00" value="{{ old('cartage', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="cartage" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('cartage') is-invalid @enderror" placeholder="0.00" value="{{ old('cartage', '0.00') }}">
                             <div class="invalid-feedback">@error('cartage') {{ $message }} @else The Cartage field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Cartage Rate / Ton <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="cartage_rate_per_ton" class="form-control form-control-sm font-monospace text-end @error('cartage_rate_per_ton') is-invalid @enderror" placeholder="0.00" value="{{ old('cartage_rate_per_ton', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="cartage_rate_per_ton" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('cartage_rate_per_ton') is-invalid @enderror" placeholder="0.00" value="{{ old('cartage_rate_per_ton', '0.00') }}">
                             <div class="invalid-feedback">@error('cartage_rate_per_ton') {{ $message }} @else The Cartage Rate / Ton field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Loading <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="loading" class="form-control form-control-sm font-monospace text-end @error('loading') is-invalid @enderror" placeholder="0.00" value="{{ old('loading', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="loading" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('loading') is-invalid @enderror" placeholder="0.00" value="{{ old('loading', '0.00') }}">
                             <div class="invalid-feedback">@error('loading') {{ $message }} @else The Loading Charge field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Unloading <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="unloading" class="form-control form-control-sm font-monospace text-end @error('unloading') is-invalid @enderror" placeholder="0.00" value="{{ old('unloading', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="unloading" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('unloading') is-invalid @enderror" placeholder="0.00" value="{{ old('unloading', '0.00') }}">
                             <div class="invalid-feedback">@error('unloading') {{ $message }} @else The Unloading Charge field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">LAFFA Charges <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="laffa_charges" class="form-control form-control-sm font-monospace text-end @error('laffa_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('laffa_charges', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="laffa_charges" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('laffa_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('laffa_charges', '0.00') }}">
                             <div class="invalid-feedback">@error('laffa_charges') {{ $message }} @else The LAFFA Charges field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Misc Charges <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="misc_charges" class="form-control form-control-sm font-monospace text-end @error('misc_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('misc_charges', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="misc_charges" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('misc_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('misc_charges', '0.00') }}">
                             <div class="invalid-feedback">@error('misc_charges') {{ $message }} @else The Misc Charges field is required. @enderror</div>
                         </div>
 
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Green Tax <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="green_tax" class="form-control form-control-sm font-monospace text-end @error('green_tax') is-invalid @enderror" placeholder="0.00" value="{{ old('green_tax', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="green_tax" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('green_tax') is-invalid @enderror" placeholder="0.00" value="{{ old('green_tax', '0.00') }}">
                             <div class="invalid-feedback">@error('green_tax') {{ $message }} @else The Green Tax field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Loss Charges <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="loss_charges" class="form-control form-control-sm font-monospace text-end @error('loss_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('loss_charges', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="loss_charges" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('loss_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('loss_charges', '0.00') }}">
                             <div class="invalid-feedback">@error('loss_charges') {{ $message }} @else The Loss Charges field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Dismantling Charges <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="dismantling_charges" class="form-control form-control-sm font-monospace text-end @error('dismantling_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('dismantling_charges', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="dismantling_charges" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('dismantling_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('dismantling_charges', '0.00') }}">
                             <div class="invalid-feedback">@error('dismantling_charges') {{ $message }} @else The Dismantling Charges field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Painting Charges <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="painting_charges" class="form-control form-control-sm font-monospace text-end @error('painting_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('painting_charges', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="painting_charges" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('painting_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('painting_charges', '0.00') }}">
                             <div class="invalid-feedback">@error('painting_charges') {{ $message }} @else The Painting Charges field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Repair Charges <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="repair_charges" id="inputDetailsRepairCharges" class="form-control form-control-sm font-monospace text-end @error('repair_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('repair_charges', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="repair_charges" id="inputDetailsRepairCharges" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('repair_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('repair_charges', '0.00') }}">
                             <div class="invalid-feedback">@error('repair_charges') {{ $message }} @else The Repair Charges field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label small fw-semibold text-muted mb-1">Breakage Charges <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="breakage_charges" id="inputDetailsBreakageCharges" class="form-control form-control-sm font-monospace text-end @error('breakage_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('breakage_charges', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="breakage_charges" id="inputDetailsBreakageCharges" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('breakage_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('breakage_charges', '0.00') }}">
                             <div class="invalid-feedback">@error('breakage_charges') {{ $message }} @else The Breakage Charges field is required. @enderror</div>
                         </div>
 
                         <div class="col-12 col-md-3">
                             <label class="form-label small fw-semibold text-muted mb-1">Approx Value Of Goods <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="approx_value_of_goods" class="form-control form-control-sm font-monospace text-end @error('approx_value_of_goods') is-invalid @enderror" placeholder="0.00" value="{{ old('approx_value_of_goods', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="approx_value_of_goods" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('approx_value_of_goods') is-invalid @enderror" placeholder="0.00" value="{{ old('approx_value_of_goods', '0.00') }}">
                             <div class="invalid-feedback">@error('approx_value_of_goods') {{ $message }} @else The Approx Value of Goods field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
                             <label class="form-label small fw-semibold text-muted mb-1">Approx Tax Value <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" name="approx_tax_value" class="form-control form-control-sm font-monospace text-end @error('approx_tax_value') is-invalid @enderror" placeholder="0.00" value="{{ old('approx_tax_value', '0.00') }}">
+                            <input type="text" inputmode="decimal" name="approx_tax_value" class="form-control form-control-sm font-monospace text-end erp-decimal-only @error('approx_tax_value') is-invalid @enderror" placeholder="0.00" value="{{ old('approx_tax_value', '0.00') }}">
                             <div class="invalid-feedback">@error('approx_tax_value') {{ $message }} @else The Approx Tax Value field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-6">
@@ -1637,12 +1639,20 @@
                 const $qtyInput = $(this).find('.row-qty');
                 const itemVal = $itemSelect.val();
                 const qtyVal = parseFloat($qtyInput.val()) || 0;
+                const $rejInput = $(this).find('.row-rejected');
+                const rejVal = parseFloat($rejInput.val()) || 0;
                 const challanPending = parseFloat($(this).data('challan-pending'));
 
-                if (itemVal && qtyVal > 0 && !isNaN(challanPending) && qtyVal > (challanPending + 0.0001)) {
+                if (itemVal && qtyVal > 0 && rejVal > (qtyVal + 0.0001)) {
+                    partialItemError = true;
+                    $rejInput.addClass('is-invalid');
+                    $rejInput.siblings('.invalid-feedback').text('Cannot exceed returned qty.').addClass('d-block');
+                    errors.push('Rejected quantity cannot exceed returned quantity.');
+                    if (!firstInvalid) firstInvalid = $rejInput;
+                } else if (itemVal && qtyVal > 0 && !isNaN(challanPending) && qtyVal > (challanPending + 0.0001)) {
                     partialItemError = true;
                     $qtyInput.addClass('is-invalid');
-                    $qtyInput.siblings('.invalid-feedback').text(`Cannot exceed pending challan qty (${challanPending.toFixed(2)}).`);
+                    $qtyInput.siblings('.invalid-feedback').text(`Cannot exceed pending challan qty (${challanPending.toFixed(2)}).`).addClass('d-block');
                     errors.push(`Quantity cannot exceed pending challan qty (${challanPending.toFixed(2)}).`);
                     if (!firstInvalid) firstInvalid = $qtyInput;
                 } else if (itemVal && qtyVal > 0) {
@@ -1650,6 +1660,7 @@
                     $itemSelect.removeClass('is-invalid');
                     $itemSelect.next('.select2-container').find('.select2-selection').removeClass('is-invalid border-danger');
                     $qtyInput.removeClass('is-invalid');
+                    $rejInput.removeClass('is-invalid');
                 } else if (itemVal && qtyVal <= 0) {
                     partialItemError = true;
                     $itemSelect.removeClass('is-invalid');
@@ -1744,22 +1755,61 @@
                 { name: 'description', label: 'Remarks / Return Notes' }
             ];
 
+            const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+            const timeRegex = /^((0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)|([01]?[0-9]|2[0-3]):[0-5][0-9])$/i;
+            const timeFields = new Set(['truck_in_time', 'truck_out_time', 'time_out_dispatch']);
+            const numericFields = new Set([
+                'distance_km', 'total_weight_kg', 'cartage', 'cartage_rate_per_ton',
+                'loading', 'unloading', 'laffa_charges', 'misc_charges', 'green_tax',
+                'loss_charges', 'dismantling_charges', 'painting_charges',
+                'repair_charges', 'breakage_charges', 'approx_value_of_goods', 'approx_tax_value'
+            ]);
+
             requiredReceiveFields.forEach(field => {
                 const $input = $(`[name="${field.name}"]`);
-                if ($input.length && (!$input.val() || $input.val().trim() === '')) {
-                    const msg = `The ${field.label} field is required.`;
-                    errors.push(msg);
-                    $input.addClass('is-invalid');
-                    let feedback = $input.siblings('.invalid-feedback');
-                    if (!feedback.length) {
-                        feedback = $input.closest('.mb-2, .mb-3, div').find('.invalid-feedback');
+                if (!$input.length) {
+                    return;
+                }
+                const rawVal = ($input.val() || '').trim();
+                let feedback = $input.siblings('.invalid-feedback');
+                if (!feedback.length) {
+                    feedback = $input.closest('[class*="col-"], .mb-2, .mb-3, .mb-0').find('.invalid-feedback').first();
+                }
+
+                let fieldError = '';
+                if (rawVal === '') {
+                    fieldError = `The ${field.label} field is required.`;
+                } else if (field.name === 'transporter_gst_no') {
+                    const upperGst = rawVal.toUpperCase();
+                    $input.val(upperGst);
+                    if (!gstRegex.test(upperGst)) {
+                        fieldError = 'The Transporter GST No format is invalid (e.g. 24AABCN1234F1Z5).';
                     }
+                } else if (timeFields.has(field.name) && !timeRegex.test(rawVal)) {
+                    fieldError = `Please select a valid ${field.label}.`;
+                } else if (field.name === 'driver_mobile_no' && !/^[0-9]{10}$/.test(rawVal)) {
+                    fieldError = 'The Driver Mobile No must be exactly 10 digits.';
+                } else if (field.name === 'driver_aadhaar_no' && !/^[0-9]{12}$/.test(rawVal)) {
+                    fieldError = 'The Driver Aadhaar No must be exactly 12 digits.';
+                } else if (numericFields.has(field.name)) {
+                    const num = Number(rawVal);
+                    if (isNaN(num) || num < 0 || rawVal === '.') {
+                        fieldError = `The ${field.label} must be a valid non-negative number.`;
+                    }
+                }
+
+                if (fieldError !== '') {
+                    errors.push(fieldError);
+                    $input.addClass('is-invalid');
                     if (feedback.length) {
-                        feedback.text(msg);
+                        feedback.text(fieldError).addClass('d-block');
                     }
                     if (!firstInvalid) firstInvalid = $input;
-                } else if ($input.length) {
+                } else {
                     $input.removeClass('is-invalid');
+                    if (feedback.length) {
+                        feedback.removeClass('d-block');
+                    }
                 }
             });
 
@@ -1827,8 +1877,19 @@
             const vehicle = ($('input[name="vehicle_number"]').val() || '').trim();
             const driver = ($('input[name="driver_name"]').val() || '').trim();
             const gateEntry = ($('input[name="gate_entry_no"]').val() || '').trim();
-            const inTime = ($('input[name="truck_in_time"]').val() || '').trim();
-            const outTime = ($('input[name="truck_out_time"]').val() || '').trim();
+            function formatTimeDisplay(rawTime) {
+                const val = (rawTime || '').trim();
+                const match = val.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+                if (!match) return val;
+                let h = parseInt(match[1], 10);
+                const m = match[2];
+                const ampm = h >= 12 ? 'PM' : 'AM';
+                h = h % 12 || 12;
+                return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+            }
+
+            const inTime = formatTimeDisplay($('[name="truck_in_time"]').val());
+            const outTime = formatTimeDisplay($('[name="truck_out_time"]').val());
             const weightKg = parseFloat($('#inputTotalWeightKg').val()) || totalWeight;
             const unloadingCharge = parseFloat($('input[name="unloading"]').val()) || 0;
 
@@ -1886,7 +1947,7 @@
             $(this).data('auto-unload-info', false);
         });
 
-        $(document).on('input change', 'input[name="vehicle_number"], input[name="driver_name"], input[name="gate_entry_no"], input[name="truck_in_time"], input[name="truck_out_time"], input[name="unloading"], #inputTotalWeightKg, #godownSelect, #againstChallanNoInput, #workOrderNoInput', function() {
+        $(document).on('input change', 'input[name="vehicle_number"], input[name="driver_name"], input[name="gate_entry_no"], [name="truck_in_time"], [name="truck_out_time"], [name="time_out_dispatch"], input[name="unloading"], #inputTotalWeightKg, #godownSelect, #againstChallanNoInput, #workOrderNoInput', function() {
             if ($('#receiveDescriptionInput').data('auto-unload-info') === true) {
                 syncUnloadInfoRemarks(true);
             }
@@ -2284,13 +2345,15 @@
                     }
                 }
 
-                // Smooth scroll and focus
-                if (targetEl && targetEl.length) {
-                    targetEl.focus();
-                    targetEl[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-                } else {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
+                // Smooth scroll and focus after tab transition
+                setTimeout(function() {
+                    if (targetEl && targetEl.length) {
+                        targetEl.focus();
+                        targetEl[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } else {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                }, 150);
 
                 showErpToast('Please fix the highlighted required fields before saving.', false);
                 return false;
@@ -2359,7 +2422,7 @@
                     <input type="text" name="items[${sNo}][against_assembly]" class="form-control form-control-sm" placeholder="Assembly / WO #" value="${assembly}">
                 </td>
                 <td>
-                    <input type="number" step="0.01" min="0.01" name="items[${sNo}][quantity]" class="form-control form-control-sm text-end font-monospace fw-bold row-qty" placeholder="0" value="${qty}">
+                    <input type="text" inputmode="decimal" name="items[${sNo}][quantity]" class="form-control form-control-sm text-end font-monospace fw-bold row-qty erp-decimal-only" placeholder="0" value="${qty}">
                     <div class="invalid-feedback">The Quantity field is required.</div>
                     <div class="small text-muted mt-1 row-pending-meta d-none" style="font-size: 0.7rem;">
                         Pending: <strong class="row-pending-val">0.00</strong>
@@ -2368,19 +2431,19 @@
                     </div>
                 </td>
                 <td>
-                    <input type="number" step="0.01" min="0" name="items[${sNo}][rate]" class="form-control form-control-sm text-end font-monospace row-rate" placeholder="0.00" value="${rate}">
+                    <input type="text" inputmode="decimal" name="items[${sNo}][rate]" class="form-control form-control-sm text-end font-monospace row-rate erp-decimal-only" placeholder="0.00" value="${rate}">
                 </td>
                 <td>
-                    <input type="number" step="0.01" name="items[${sNo}][balance]" class="form-control form-control-sm text-end font-monospace row-balance" placeholder="0" value="${balance}">
+                    <input type="text" inputmode="decimal" name="items[${sNo}][balance]" class="form-control form-control-sm text-end font-monospace row-balance erp-decimal-only" placeholder="0" value="${balance}">
                 </td>
                 <td>
-                    <input type="number" step="0.01" min="0" name="items[${sNo}][item_weight]" class="form-control form-control-sm text-end font-monospace row-item-weight" placeholder="0.00" value="${itemWeight}">
+                    <input type="text" inputmode="decimal" name="items[${sNo}][item_weight]" class="form-control form-control-sm text-end font-monospace row-item-weight erp-decimal-only" placeholder="0.00" value="${itemWeight}">
                 </td>
                 <td>
-                    <input type="number" step="0.01" min="0" name="items[${sNo}][total_weight]" class="form-control form-control-sm text-end font-monospace fw-semibold row-total-weight bg-light" placeholder="0.00" value="${totalWeight}" readonly>
+                    <input type="text" name="items[${sNo}][total_weight]" class="form-control form-control-sm text-end font-monospace fw-semibold row-total-weight bg-light" placeholder="0.00" value="${totalWeight}" readonly>
                 </td>
                 <td>
-                    <input type="number" step="0.01" min="0" name="items[${sNo}][rejected_qty]" class="form-control form-control-sm text-end font-monospace text-danger fw-bold row-rejected" placeholder="0" value="${rejected}">
+                    <input type="text" inputmode="decimal" name="items[${sNo}][rejected_qty]" class="form-control form-control-sm text-end font-monospace text-danger fw-bold row-rejected erp-decimal-only" placeholder="0" value="${rejected}">
                     <div class="invalid-feedback">Cannot be negative.</div>
                 </td>
                 <td class="text-center">
@@ -2548,6 +2611,47 @@
             addAssemblyRow();
             addAssemblyRow();
         }
+
+        $(document).on('input', 'input[name="transporter_gst_no"], input[name="vehicle_number"]', function() {
+            const upper = String($(this).val() || '').toUpperCase();
+            if ($(this).val() !== upper) {
+                $(this).val(upper);
+            }
+        });
+
+        $(document).on('input change select2:select select2:clear', 'input, select, textarea', function() {
+            $(this).siblings('.invalid-feedback').removeClass('d-block');
+            $(this).closest('[class*="col-"], .mb-2, .mb-3, .mb-0').find('.invalid-feedback').removeClass('d-block');
+        });
+
+        // Surface server-side validation errors across tabs immediately on reload
+        (function highlightReceiveServerErrorsOnLoad() {
+            const tabErrSelectors = [
+                { tab: '#items-tab', pane: '#items-tab-pane' },
+                { tab: '#details-tab', pane: '#details-tab-pane' },
+                { tab: '#assembly-tab', pane: '#assembly-tab-pane' },
+            ];
+            let firstErrPane = null;
+            tabErrSelectors.forEach(item => {
+                const invalidCount = $(`${item.pane} .is-invalid`).length;
+                if (invalidCount > 0) {
+                    updateTabSectionAlert(item.tab, new Array(invalidCount).fill('error'));
+                    $(`${item.pane} .is-invalid`).each(function() {
+                        $(this).closest('[class*="col-"], .mb-2, .mb-3, .mb-0').find('.invalid-feedback').addClass('d-block');
+                    });
+                    if (!firstErrPane) firstErrPane = item;
+                }
+            });
+            if (firstErrPane) {
+                const tabBtn = document.querySelector(firstErrPane.tab);
+                if (tabBtn) bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+                const $firstEl = $(`${firstErrPane.pane} .is-invalid`).first();
+                if ($firstEl.length) {
+                    setTimeout(() => $firstEl[0].scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+                }
+            }
+        })();
     });
 </script>
+@include('layouts.partials.numeric-input-guard')
 @endpush

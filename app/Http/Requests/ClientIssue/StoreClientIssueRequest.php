@@ -47,6 +47,8 @@ class StoreClientIssueRequest extends FormRequest
             'igst_rate' => $igstRate,
             'igst_amount' => $this->filled('igst_amount') ? (float) $this->igst_amount : 0.0,
             'tax_category' => $taxCategory,
+            'transporter_gst_no' => $this->filled('transporter_gst_no') ? strtoupper(trim((string) $this->transporter_gst_no)) : $this->transporter_gst_no,
+            'vehicle_number' => $this->filled('vehicle_number') ? strtoupper(trim((string) $this->vehicle_number)) : $this->vehicle_number,
         ]);
     }
 
@@ -80,7 +82,7 @@ class StoreClientIssueRequest extends FormRequest
             // Details tab fields (ALL MANDATORY as requested by user)
             'transporter_id' => ['required', 'string', 'max:100'],
             'transporter_name' => ['required', 'string', 'max:150'],
-            'transporter_gst_no' => ['required', 'string', 'max:50'],
+            'transporter_gst_no' => ['required', 'string', 'size:15', 'regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/'],
             'eway_bill_no' => ['required', 'string', 'max:100'],
             'eway_billing_date' => ['required', 'date'],
             'sending_state' => ['required', 'string', 'max:100'],
@@ -89,16 +91,16 @@ class StoreClientIssueRequest extends FormRequest
 
             'vehicle_number' => ['required', 'string', 'max:50'],
             'gate_entry_no' => ['required', 'string', 'max:100'],
-            'truck_in_time' => ['required', 'string', 'max:50'],
-            'truck_out_time' => ['required', 'string', 'max:50'],
-            'time_out_dispatch' => ['required', 'string', 'max:50'],
+            'truck_in_time' => ['required', 'string', 'max:50', 'regex:/^((0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)|([01]?[0-9]|2[0-3]):[0-5][0-9])$/i'],
+            'truck_out_time' => ['required', 'string', 'max:50', 'regex:/^((0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)|([01]?[0-9]|2[0-3]):[0-5][0-9])$/i'],
+            'time_out_dispatch' => ['required', 'string', 'max:50', 'regex:/^((0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)|([01]?[0-9]|2[0-3]):[0-5][0-9])$/i'],
             'toll_kanta_name' => ['required', 'string', 'max:100'],
             'toll_receipt_no' => ['required', 'string', 'max:100'],
             'total_weight_kg' => ['required', 'numeric', 'min:0'],
 
             'driver_name' => ['required', 'string', 'max:100'],
-            'driver_mobile_no' => ['required', 'string', 'max:20'],
-            'driver_aadhaar_no' => ['required', 'string', 'max:50'],
+            'driver_mobile_no' => ['required', 'digits:10'],
+            'driver_aadhaar_no' => ['required', 'digits:12'],
             'driver_license' => ['required', 'string', 'max:100'],
             'driver_address' => ['required', 'string', 'max:1000'],
 
@@ -211,6 +213,13 @@ class StoreClientIssueRequest extends FormRequest
         return [
             'issue_no.unique' => 'This Issue Number has already been used.',
             'client_id.exists' => 'The selected Client was not found in records.',
+            'transporter_gst_no.size' => 'The Transporter GST No must be 15 characters (e.g. 24AABCN1234F1Z5).',
+            'transporter_gst_no.regex' => 'The Transporter GST No format is invalid (e.g. 24AABCN1234F1Z5).',
+            'driver_mobile_no.digits' => 'The Driver Mobile No must be exactly 10 digits.',
+            'driver_aadhaar_no.digits' => 'The Driver Aadhaar No must be exactly 12 digits.',
+            'truck_in_time.regex' => 'Please select a valid Truck IN Time.',
+            'truck_out_time.regex' => 'Please select a valid Truck OUT Time.',
+            'time_out_dispatch.regex' => 'Please select a valid Time Out Dispatch.',
             'items.required' => 'The Line Items field is required.',
             'items.min' => 'The Line Items field is required.',
             'items.*.item_id.required' => 'The Item Code field is required.',

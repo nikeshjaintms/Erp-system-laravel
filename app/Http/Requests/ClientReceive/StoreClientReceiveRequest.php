@@ -4,6 +4,7 @@ namespace App\Http\Requests\ClientReceive;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreClientReceiveRequest extends FormRequest
 {
@@ -35,6 +36,11 @@ class StoreClientReceiveRequest extends FormRequest
                 'partial_assembly' => array_values($filteredAssembly),
             ]);
         }
+
+        $this->merge([
+            'transporter_gst_no' => $this->filled('transporter_gst_no') ? strtoupper(trim((string) $this->transporter_gst_no)) : $this->transporter_gst_no,
+            'vehicle_number' => $this->filled('vehicle_number') ? strtoupper(trim((string) $this->vehicle_number)) : $this->vehicle_number,
+        ]);
     }
 
     /**
@@ -72,7 +78,7 @@ class StoreClientReceiveRequest extends FormRequest
             // Transport & Gate Entry (All fields required)
             'transporter_id' => ['required', 'string', 'max:100'],
             'transporter_name' => ['required', 'string', 'max:255'],
-            'transporter_gst_no' => ['required', 'string', 'max:30'],
+            'transporter_gst_no' => ['required', 'string', 'size:15', 'regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/'],
             'eway_bill_no' => ['required', 'string', 'max:100'],
             'eway_billing_date' => ['required', 'date'],
             'sending_state' => ['required', 'string', 'max:100'],
@@ -82,15 +88,15 @@ class StoreClientReceiveRequest extends FormRequest
             'vehicle_number' => ['required', 'string', 'max:50'],
             'gate_entry_no' => ['required', 'string', 'max:100'],
             'total_weight_kg' => ['required', 'numeric', 'min:0'],
-            'truck_in_time' => ['required', 'string', 'max:50'],
-            'truck_out_time' => ['required', 'string', 'max:50'],
-            'time_out_dispatch' => ['required', 'string', 'max:50'],
+            'truck_in_time' => ['required', 'string', 'max:50', 'regex:/^((0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)|([01]?[0-9]|2[0-3]):[0-5][0-9])$/i'],
+            'truck_out_time' => ['required', 'string', 'max:50', 'regex:/^((0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)|([01]?[0-9]|2[0-3]):[0-5][0-9])$/i'],
+            'time_out_dispatch' => ['required', 'string', 'max:50', 'regex:/^((0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)|([01]?[0-9]|2[0-3]):[0-5][0-9])$/i'],
             'toll_kanta_name' => ['required', 'string', 'max:150'],
             'toll_receipt_no' => ['required', 'string', 'max:100'],
 
             'driver_name' => ['required', 'string', 'max:150'],
-            'driver_mobile_no' => ['required', 'string', 'max:30'],
-            'driver_aadhaar_no' => ['required', 'string', 'max:30'],
+            'driver_mobile_no' => ['required', 'digits:10'],
+            'driver_aadhaar_no' => ['required', 'digits:12'],
             'driver_license' => ['required', 'string', 'max:100'],
             'driver_address' => ['required', 'string', 'max:255'],
 
@@ -194,6 +200,13 @@ class StoreClientReceiveRequest extends FormRequest
         return [
             'receive_no.unique' => 'This Receive Voucher number has already been taken.',
             'client_id.exists' => 'The selected Client was not found in records.',
+            'transporter_gst_no.size' => 'The Transporter GST No must be 15 characters (e.g. 24AABCN1234F1Z5).',
+            'transporter_gst_no.regex' => 'The Transporter GST No format is invalid (e.g. 24AABCN1234F1Z5).',
+            'driver_mobile_no.digits' => 'The Driver Mobile No must be exactly 10 digits.',
+            'driver_aadhaar_no.digits' => 'The Driver Aadhaar No must be exactly 12 digits.',
+            'truck_in_time.regex' => 'Please select a valid Truck IN Time.',
+            'truck_out_time.regex' => 'Please select a valid Truck OUT Time.',
+            'time_out_dispatch.regex' => 'Please select a valid Time Out Dispatch.',
             'items.required' => 'The Line Items field is required.',
             'items.min' => 'The Line Items field is required.',
             'items.*.item_id.required' => 'The Item Code field is required.',
@@ -207,5 +220,21 @@ class StoreClientReceiveRequest extends FormRequest
             'misc_charges.min' => 'The Misc Charges cannot be negative.',
             'total_weight_manual.min' => 'The Manual Total Weight cannot be negative.',
         ];
+    }
+
+    /**
+     * Validate cross-field line-item invariants (e.g., rejected_qty <= quantity).
+     */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            foreach ((array) $this->input('items', []) as $index => $row) {
+                $qty = (float) ($row['quantity'] ?? 0);
+                $rej = (float) ($row['rejected_qty'] ?? 0);
+                if ($rej > ($qty + 0.0001)) {
+                    $validator->errors()->add("items.{$index}.rejected_qty", 'Rejected quantity cannot exceed returned quantity.');
+                }
+            }
+        });
     }
 }
