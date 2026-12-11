@@ -156,15 +156,6 @@
             </a>
         </div>
 
-        {{-- <div class="nav-item">
-            <a href="{{ route('admin.settings') }}" class="nav-link-item {{ request()->routeIs('admin.settings*') ? 'active' : '' }}">
-                <span class="nav-link-main">
-                    <i class="bi bi-sliders nav-icon"></i>
-                    <span class="nav-text">System Settings</span>
-                </span>
-            </a>
-        </div> --}}
-
         <div class="nav-item">
             <a href="{{ route('admin.roles') }}" class="nav-link-item {{ request()->routeIs('admin.roles*') ? 'active' : '' }}">
                 <span class="nav-link-main">
@@ -201,8 +192,8 @@
                 <div class="user-role text-truncate" style="max-width: 130px;" title="{{ $sidebarRole }}">{{ $sidebarRole }}</div>
             </div>
             <div class="sidebar-user-actions d-flex align-items-center gap-1 ms-auto">
-                <a href="{{ route('admin.settings') }}" class="text-white-50 hover-text-white p-1" title="Quick Settings">
-                    <i class="bi bi-gear"></i>
+                <a href="{{ route('admin.profile') }}" class="text-white-50 hover-text-white p-1" title="My Profile">
+                    <i class="bi bi-person"></i>
                 </a>
                 <a href="{{ route('logout') }}" class="text-danger-emphasis p-1" title="Sign Out">
                     <i class="bi bi-box-arrow-right"></i>

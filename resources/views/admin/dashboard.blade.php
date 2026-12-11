@@ -8,11 +8,24 @@
 @endsection
 
 @section('actions')
-    <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill font-monospace small">
-            <i class="bi bi-calendar3 me-1"></i> {{ now()->format('F Y') }}
+    <div class="d-flex align-items-center flex-wrap gap-2">
+        <form action="{{ route('admin.dashboard') }}" method="GET" class="d-flex align-items-center gap-1 m-0">
+            <label for="dashboardYearSelect" class="visually-hidden">Select Analytics Year</label>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-body border-end-0 text-primary">
+                    <i class="bi bi-calendar3"></i>
+                </span>
+                <select name="year" id="dashboardYearSelect" class="form-select form-select-sm border-start-0 font-monospace fw-semibold" onchange="this.form.submit()" aria-label="Analytics Year">
+                    @foreach($availableYears as $yr)
+                        <option value="{{ $yr }}" {{ (int) $selectedYear === (int) $yr ? 'selected' : '' }}>{{ $yr }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </form>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill font-monospace small d-none d-md-inline-flex align-items-center">
+            <i class="bi bi-clock me-1"></i> {{ now()->format('d M Y') }}
         </span>
-        <button class="btn btn-outline-erp btn-sm d-flex align-items-center gap-2" onclick="window.print()">
+        <button type="button" class="btn btn-outline-erp btn-sm d-flex align-items-center gap-2" onclick="window.print()">
             <i class="bi bi-printer"></i>
             <span class="d-none d-sm-inline">Print Summary</span>
         </button>
@@ -34,7 +47,7 @@
             <div>
                 <h6 class="mb-0 fw-bold fs-6">Welcome back, {{ $curName }}</h6>
                 <div class="text-muted small">
-                    Signed in as <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill py-0 px-2" style="font-size: 0.72rem;">{{ $curRole }}</span> 
+                    Signed in as <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill py-0 px-2" style="font-size: 0.72rem;">{{ $curRole }}</span>
                     &bull; {{ $curUser?->email }}
                 </div>
             </div>
@@ -67,7 +80,7 @@
                         <i class="bi bi-currency-rupee"></i>
                     </div>
                     <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small px-2 py-1">
-                        <i class="bi bi-shield-check me-1"></i> Active Billing
+                        <i class="bi bi-shield-check me-1"></i> {{ $metrics['total_billing']['active_count'] }} Active
                     </span>
                 </div>
                 <div class="stat-value text-nowrap fs-4 fw-bold my-1">{{ $metrics['total_billing']['value'] }}</div>
@@ -84,7 +97,7 @@
                         <i class="bi bi-file-earmark-ruled"></i>
                     </div>
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill small px-2 py-1">
-                        In Execution
+                        {{ $metrics['work_orders']['completed'] }} Completed
                     </span>
                 </div>
                 <div class="stat-value fs-4 fw-bold my-1">{{ $metrics['work_orders']['value'] }}</div>
@@ -119,33 +132,57 @@
                 </div>
                 <div class="stat-value fs-4 fw-bold my-1">{{ $metrics['inventory_stock']['value'] }}</div>
                 <div class="stat-label fw-semibold">Shuttering Yard Stock</div>
-                <div class="text-muted small mt-1" style="font-size: 0.75rem;">{{ $metrics['inventory_stock']['subtext'] }}</div>
+                <div class="text-muted small mt-1" style="font-size: 0.75rem;">
+                    {{ $metrics['inventory_stock']['subtext'] }}
+                    @if($metrics['inventory_stock']['low_stock_count'] > 0)
+                        <span class="text-danger fw-semibold">&bull; {{ $metrics['inventory_stock']['low_stock_count'] }} low</span>
+                    @endif
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Charts Row: Movement Analytics & Storage Hubs -->
+    <!-- Charts Row: Movement & Billing Analytics + Storage Hubs -->
     <div class="row g-4 mb-4">
-        <!-- Monthly Operations & Movements Analytics -->
+        <!-- Monthly Operations & Billing Analytics -->
         <div class="col-12 col-lg-8">
             <div class="card-erp h-100 shadow-sm">
-                <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="card-header d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-graph-up text-primary"></i>
-                        <span class="fw-bold">Material Dispatch & Return Analytics (2026)</span>
+                        <i class="bi bi-graph-up text-primary" id="analyticsChartIcon"></i>
+                        <span class="fw-bold" id="analyticsChartTitle">Material Dispatch &amp; Return Analytics ({{ $selectedYear }})</span>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill small">
-                            Issued: {{ $metrics['dispatches']['issued_qty'] }}
-                        </span>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">
-                            Returned: {{ $metrics['dispatches']['returned_qty'] }}
-                        </span>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2" id="movementTotalsBadges">
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill small" title="All-time non-cancelled issued: {{ $metrics['dispatches']['issued_qty'] }}">
+                                Issued ({{ $selectedYear }}): {{ number_format($chartData['year_issued_total'], 0) }} PCS
+                            </span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small" title="All-time non-cancelled returned: {{ $metrics['dispatches']['returned_qty'] }}">
+                                Returned ({{ $selectedYear }}): {{ number_format($chartData['year_returned_total'], 0) }} PCS
+                            </span>
+                        </div>
+                        <div class="d-none align-items-center gap-2" id="billingTotalsBadges">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">
+                                Billed ({{ $selectedYear }}): ₹{{ number_format($chartData['year_billing_total'], 2) }}
+                            </span>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Chart Metric Toggle">
+                            <button type="button" class="btn btn-primary active" data-chart-mode="movement">Material Flow</button>
+                            <button type="button" class="btn btn-outline-primary" data-chart-mode="billing">Hire Billing (₹)</button>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
                     <div style="height: 300px; position: relative;">
                         <canvas id="materialMovementChart"></canvas>
+                        <div id="analyticsChartEmpty"
+                             class="position-absolute top-50 start-50 translate-middle text-center text-muted px-3 {{ $chartData['has_movement_data'] ? 'd-none' : '' }}"
+                             style="pointer-events: none;">
+                            <i class="bi bi-bar-chart fs-2 d-block mb-1 opacity-50"></i>
+                            <div class="small fw-semibold" id="analyticsChartEmptyText">
+                                No material dispatch or return records for {{ $selectedYear }}.
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -154,27 +191,65 @@
         <!-- Storage Yards / Godown Allocation -->
         <div class="col-12 col-lg-4">
             <div class="card-erp h-100 shadow-sm">
-                <div class="card-header">
+                <div class="card-header d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
                         <i class="bi bi-pie-chart text-info"></i>
                         <span class="fw-bold">Godown Storage Yards</span>
                     </div>
+                    <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill small">
+                        @if(!$godownChartData['has_data'])
+                            No Activity
+                        @elseif($godownChartData['mode'] === 'stock')
+                            By Yard Stock
+                        @else
+                            By Operations
+                        @endif
+                    </span>
                 </div>
                 <div class="card-body d-flex flex-column justify-content-between p-3">
-                    <div style="height: 180px; position: relative;" class="my-auto">
-                        <canvas id="godownsDoughnutChart"></canvas>
+                    <div style="height: 180px; position: relative;" class="my-auto d-flex align-items-center justify-content-center">
+                        @if($godownChartData['has_data'])
+                            <canvas id="godownsDoughnutChart"></canvas>
+                        @else
+                            <div class="text-center text-muted small py-4">
+                                <i class="bi bi-buildings fs-2 d-block mb-2 opacity-50"></i>
+                                No godown stock or transactions recorded yet.
+                            </div>
+                        @endif
                     </div>
                     <div class="mt-3 pt-3 border-top">
-                        @foreach($godownsList as $index => $g)
+                        @forelse($godownsList as $g)
                             <div class="d-flex justify-content-between align-items-center mb-2 small">
-                                <div>
-                                    <i class="bi bi-geo-alt-fill me-1 {{ $index === 0 ? 'text-primary' : ($index === 1 ? 'text-info' : 'text-warning') }}"></i>
+                                <div class="text-truncate pe-2">
+                                    <i class="bi bi-circle-fill me-1" style="color: {{ $g->dashboard_color }}; font-size: 0.6rem;"></i>
                                     <span class="fw-semibold">{{ $g->name }}</span>
-                                    <span class="text-muted" style="font-size: 0.72rem;">({{ $g->city }})</span>
+                                    @if($g->city)
+                                        <span class="text-muted" style="font-size: 0.72rem;">({{ $g->city }})</span>
+                                    @endif
                                 </div>
-                                <span class="badge bg-secondary-subtle text-body border font-monospace">{{ $g->code }}</span>
+                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                    <span class="text-muted font-monospace" style="font-size: 0.72rem;">
+                                        @if($godownChartData['mode'] === 'stock')
+                                            {{ number_format((float) $g->dashboard_stock_qty, 0) }} PCS
+                                        @else
+                                            {{ (int) $g->dashboard_ops_count }} {{ (int) $g->dashboard_ops_count === 1 ? 'op' : 'ops' }}
+                                        @endif
+                                    </span>
+                                    <span class="badge bg-secondary-subtle text-body border font-monospace">{{ $g->code }}</span>
+                                </div>
                             </div>
-                        @endforeach
+                        @empty
+                            <div class="text-center text-muted small py-2">
+                                No active godowns configured. <a href="{{ route('admin.godowns.index') }}">Add godown</a>
+                            </div>
+                        @endforelse
+
+                        @if($godownChartData['unallocated_stock'] > 0)
+                            <div class="text-muted border-top pt-2 mt-2" style="font-size: 0.72rem;">
+                                <i class="bi bi-info-circle me-1"></i>
+                                {{ number_format($godownChartData['unallocated_stock'], 0) }} PCS held in unallocated central stock.
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -208,6 +283,15 @@
                         </thead>
                         <tbody>
                             @forelse($recentIssues as $issue)
+                                @php
+                                    $issueStatus = $issue->status ?? 'Dispatched';
+                                    $issueBadgeClass = match ($issueStatus) {
+                                        'Approved', 'Dispatched' => 'bg-success-subtle text-success border-success-subtle',
+                                        'Cancelled' => 'bg-danger-subtle text-danger border-danger-subtle',
+                                        'Pending' => 'bg-warning-subtle text-warning border-warning-subtle',
+                                        default => 'bg-primary-subtle text-primary border-primary-subtle',
+                                    };
+                                @endphp
                                 <tr>
                                     <td>
                                         <a href="{{ route('admin.issue-to-client.show', $issue) }}" class="fw-bold font-monospace text-primary">
@@ -219,16 +303,16 @@
                                         <div class="fw-semibold text-truncate" style="max-width: 170px;" title="{{ $issue->client->name ?? 'N/A' }}">
                                             {{ $issue->client->name ?? 'N/A' }}
                                         </div>
-                                        <div class="text-muted small" style="font-size: 0.72rem;">{{ $issue->godown ?: 'Sumit Shuttering Store' }}</div>
+                                        <div class="text-muted small" style="font-size: 0.72rem;">{{ $issue->godownFacility?->name ?? ($issue->godown ?: '—') }}</div>
                                     </td>
                                     <td>
                                         <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 font-monospace">
-                                            {{ number_format($issue->total_quantity, 0) }} PCS
+                                            {{ number_format((float) $issue->total_quantity, 0) }} PCS
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small px-2 py-0.5">
-                                            {{ ucfirst($issue->status ?? 'Approved') }}
+                                        <span class="badge {{ $issueBadgeClass }} border rounded-pill small px-2 py-0.5">
+                                            {{ ucfirst($issueStatus) }}
                                         </span>
                                     </td>
                                     <td class="text-end">
@@ -276,6 +360,9 @@
                         </thead>
                         <tbody>
                             @forelse($recentReceives as $receive)
+                                @php
+                                    $damageAmt = (float) ($receive->total_breakage_amt ?? 0) + (float) ($receive->total_repair_amt ?? 0);
+                                @endphp
                                 <tr>
                                     <td>
                                         <a href="{{ route('admin.receive-from-client.show', $receive) }}" class="fw-bold font-monospace text-success">
@@ -287,18 +374,18 @@
                                         <div class="fw-semibold text-truncate" style="max-width: 170px;" title="{{ $receive->client->name ?? 'N/A' }}">
                                             {{ $receive->client->name ?? 'N/A' }}
                                         </div>
-                                        <div class="text-muted small" style="font-size: 0.72rem;">{{ $receive->godown ?: 'Sumit Shuttering Store' }}</div>
+                                        <div class="text-muted small" style="font-size: 0.72rem;">{{ $receive->godownRecord?->name ?? ($receive->godown ?: '—') }}</div>
                                     </td>
                                     <td>
                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 font-monospace">
-                                            {{ number_format($receive->total_quantity, 0) }} PCS
+                                            {{ number_format((float) $receive->total_quantity, 0) }} PCS
                                         </span>
                                     </td>
                                     <td>
-                                        @if(($receive->total_breakage_amt ?? 0) > 0)
-                                            <span class="text-danger fw-bold font-monospace small">₹{{ number_format($receive->total_breakage_amt, 2) }}</span>
+                                        @if($damageAmt > 0)
+                                            <span class="text-danger fw-bold font-monospace small">₹{{ number_format($damageAmt, 2) }}</span>
                                         @else
-                                            <span class="text-muted small">—</span>
+                                            <span class="text-muted small">₹0.00</span>
                                         @endif
                                     </td>
                                     <td class="text-end">
@@ -324,13 +411,13 @@
 
     <!-- Contracts & Financials Section -->
     <div class="row g-4 mb-4">
-        <!-- Active Work Orders -->
+        <!-- Work Orders -->
         <div class="col-12 col-lg-6">
             <div class="card-erp h-100 shadow-sm">
                 <div class="card-header d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center gap-2">
                         <i class="bi bi-file-earmark-ruled text-primary"></i>
-                        <span class="fw-bold">Active Work Orders & Rate Contracts</span>
+                        <span class="fw-bold">Recent Work Orders &amp; Rate Contracts</span>
                     </div>
                     <a href="{{ route('admin.work-orders.index') }}" class="btn btn-outline-erp btn-sm">View All</a>
                 </div>
@@ -340,17 +427,26 @@
                             <tr>
                                 <th>WO No</th>
                                 <th>Client</th>
-                                <th>Tonnage Rate</th>
+                                <th>Contract Value</th>
                                 <th>Status</th>
                                 <th class="text-end">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($recentWorkOrders as $wo)
+                                @php
+                                    $woStatus = $wo->status ?? 'Active';
+                                    $woBadgeClass = match ($woStatus) {
+                                        'Active' => 'success',
+                                        'Completed' => 'info',
+                                        'Cancelled' => 'danger',
+                                        default => 'warning',
+                                    };
+                                @endphp
                                 <tr>
                                     <td>
                                         <a href="{{ route('admin.work-orders.show', $wo) }}" class="fw-bold font-monospace text-primary">
-                                            {{ $wo->wo_number }}
+                                            {{ $wo->work_order_no }}
                                         </a>
                                         <div class="text-muted small" style="font-size: 0.72rem;">{{ $wo->date ? $wo->date->format('d-M-Y') : '—' }}</div>
                                     </td>
@@ -360,15 +456,16 @@
                                         </div>
                                     </td>
                                     <td>
-                                        @if($wo->tonnage_rate)
-                                            <span class="fw-bold text-success font-monospace">₹{{ number_format($wo->tonnage_rate, 2) }}</span>
+                                        @if($wo->is_tonnage_rate_used && (float) $wo->tonnage_rate > 0)
+                                            <span class="fw-bold text-success font-monospace">₹{{ number_format((float) $wo->tonnage_rate, 2) }}</span>
                                             <span class="text-muted small">/Ton</span>
                                         @else
-                                            <span class="badge bg-secondary-subtle text-muted small">Itemized</span>
+                                            <span class="fw-bold font-monospace text-body">₹{{ number_format((float) $wo->final_total_calculated, 2) }}</span>
+                                            <div class="text-muted" style="font-size: 0.7rem;">Itemized</div>
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="badge-erp success"><span class="badge-erp-dot"></span> Active</span>
+                                        <span class="badge-erp {{ $woBadgeClass }}"><span class="badge-erp-dot"></span> {{ $woStatus }}</span>
                                     </td>
                                     <td class="text-end">
                                         <a href="{{ route('admin.work-orders.show', $wo) }}" class="btn btn-sm btn-outline-secondary" title="View Work Order">
@@ -410,6 +507,9 @@
                         </thead>
                         <tbody>
                             @forelse($recentInvoices as $inv)
+                                @php
+                                    $isCancelledInv = str_starts_with((string) $inv->status, 'Cancelled');
+                                @endphp
                                 <tr>
                                     <td>
                                         <a href="{{ route('admin.billing.show', $inv) }}" class="fw-bold font-monospace text-primary">
@@ -423,10 +523,12 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="fw-bold font-monospace text-success">₹{{ number_format($inv->net_amt, 2) }}</span>
+                                        <span class="fw-bold font-monospace {{ $isCancelledInv ? 'text-muted text-decoration-line-through' : 'text-success' }}">
+                                            ₹{{ number_format((float) $inv->net_amt, 2) }}
+                                        </span>
                                     </td>
                                     <td>
-                                        <span class="badge-erp {{ $inv->status === 'Cancelled' ? 'danger' : 'success' }}">
+                                        <span class="badge-erp {{ $isCancelledInv ? 'danger' : 'success' }}">
                                             <span class="badge-erp-dot"></span> {{ $inv->status }}
                                         </span>
                                     </td>
@@ -448,12 +550,152 @@
         </div>
     </div>
 
+    <!-- Inventory Alerts & Commercial Overview Row -->
+    <div class="row g-4 mb-4">
+        <!-- Low / Reorder Stock Items -->
+        <div class="col-12 col-lg-6">
+            <div class="card-erp h-100 shadow-sm">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle text-warning"></i>
+                        <span class="fw-bold">Low &amp; Reorder Stock Alerts</span>
+                    </div>
+                    <a href="{{ route('admin.stock.index') }}" class="btn btn-outline-erp btn-sm">Stock Ledger</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-erp align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Current</th>
+                                <th>Reorder At</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($criticalStockItems as $stockItem)
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-truncate" style="max-width: 190px;" title="{{ $stockItem->name }}">
+                                            {{ $stockItem->name }}
+                                        </div>
+                                        <div class="text-muted font-monospace small" style="font-size: 0.72rem;">{{ $stockItem->item_code }}</div>
+                                    </td>
+                                    <td class="font-monospace fw-bold">
+                                        {{ number_format((float) $stockItem->current_stock, 0) }} {{ $stockItem->unit }}
+                                    </td>
+                                    <td class="font-monospace text-muted small">
+                                        {{ number_format((float) $stockItem->reorder_level, 0) }} {{ $stockItem->unit }}
+                                    </td>
+                                    <td>
+                                        <span class="badge-erp {{ $stockItem->stock_status_badge_class }}">
+                                            <span class="badge-erp-dot"></span> {{ $stockItem->stock_status }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{{ route('admin.stock.adjust.form', $stockItem) }}" class="btn btn-sm btn-outline-secondary" title="Adjust Stock">
+                                            <i class="bi bi-sliders"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="bi bi-check-circle fs-3 d-block mb-1 text-success"></i>
+                                        All active items are above reorder levels.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Quotations & Credit/Debit Notes -->
+        <div class="col-12 col-lg-6">
+            <div class="card-erp h-100 shadow-sm">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-file-earmark-check text-info"></i>
+                        <span class="fw-bold">Recent Quotations &amp; Billing Notes</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="{{ route('admin.credit-notes.index') }}" class="badge bg-danger-subtle text-danger border border-danger-subtle text-decoration-none rounded-pill px-2 py-1" title="Active Credit Notes">
+                            CN ({{ $metrics['billing_notes']['credit_count'] }}): ₹{{ number_format($metrics['billing_notes']['credit_total'], 0) }}
+                        </a>
+                        <a href="{{ route('admin.debit-notes.index') }}" class="badge bg-info-subtle text-info border border-info-subtle text-decoration-none rounded-pill px-2 py-1" title="Active Debit Notes">
+                            DN ({{ $metrics['billing_notes']['debit_count'] }}): ₹{{ number_format($metrics['billing_notes']['debit_total'], 0) }}
+                        </a>
+                        <a href="{{ route('admin.quotations.index') }}" class="btn btn-outline-erp btn-sm">View All</a>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-erp align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Quotation No</th>
+                                <th>Client / Contractor</th>
+                                <th>Grand Total</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($recentQuotations as $quote)
+                                @php
+                                    $qStatus = $quote->status ?? 'Pending';
+                                    $qBadgeClass = match ($qStatus) {
+                                        'Approved', 'Active' => 'success',
+                                        'Cancelled' => 'danger',
+                                        default => 'warning',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <a href="{{ route('admin.quotations.show', $quote) }}" class="fw-bold font-monospace text-primary">
+                                            {{ $quote->quotation_no }}
+                                        </a>
+                                        <div class="text-muted small" style="font-size: 0.72rem;">{{ $quote->date ? $quote->date->format('d-M-Y') : '—' }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-truncate" style="max-width: 170px;" title="{{ $quote->client->name ?? $quote->contractor_name ?? 'N/A' }}">
+                                            {{ $quote->client->name ?? $quote->contractor_name ?? 'N/A' }}
+                                        </div>
+                                    </td>
+                                    <td class="font-monospace fw-bold">
+                                        ₹{{ number_format((float) $quote->grand_total, 2) }}
+                                    </td>
+                                    <td>
+                                        <span class="badge-erp {{ $qBadgeClass }}">
+                                            <span class="badge-erp-dot"></span> {{ $qStatus }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{{ route('admin.quotations.show', $quote) }}" class="btn btn-sm btn-outline-secondary" title="View Quotation">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">No quotations recorded yet.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- System Audit Activity Stream -->
     <div class="card-erp shadow-sm">
         <div class="card-header d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2">
                 <i class="bi bi-clock-history text-primary"></i>
-                <span class="fw-bold">Live System Operations & Audit Trail</span>
+                <span class="fw-bold">Live System Operations &amp; Audit Trail</span>
             </div>
             <a href="{{ route('admin.activity-log') }}" class="small fw-semibold text-primary">
                 View Full Log Archive &rarr;
@@ -495,33 +737,94 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    const gridColor = isDark ? '#1f2937' : '#f1f5f9';
-    const textColor = isDark ? '#94a3b8' : '#64748b';
+    const monthlyAnalytics = @json($chartData);
+    const godownAnalytics = @json($godownChartData);
 
-    // 1. Material Dispatch & Return Analytics Chart
+    function getThemeColors() {
+        const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        return {
+            isDark: isDark,
+            gridColor: isDark ? '#1f2937' : '#f1f5f9',
+            textColor: isDark ? '#94a3b8' : '#64748b',
+            surfaceBorder: isDark ? '#111827' : '#ffffff'
+        };
+    }
+
+    let palette = getThemeColors();
+    let movementChartInstance = null;
+    let godownChartInstance = null;
+    let currentMode = 'movement';
+
     const movementCanvas = document.getElementById('materialMovementChart');
+    const titleEl = document.getElementById('analyticsChartTitle');
+    const iconEl = document.getElementById('analyticsChartIcon');
+    const movementBadgesEl = document.getElementById('movementTotalsBadges');
+    const billingBadgesEl = document.getElementById('billingTotalsBadges');
+    const emptyEl = document.getElementById('analyticsChartEmpty');
+    const emptyTextEl = document.getElementById('analyticsChartEmptyText');
+
+    function buildDatasetsForMode(mode) {
+        if (mode === 'billing') {
+            return [
+                {
+                    label: 'Hire Billing (₹)',
+                    data: monthlyAnalytics.billing,
+                    backgroundColor: '#10b981',
+                    borderRadius: 4,
+                    barPercentage: 0.45
+                }
+            ];
+        }
+
+        return [
+            {
+                label: 'Issued Material (Pcs)',
+                data: monthlyAnalytics.issued,
+                backgroundColor: '#264294',
+                borderRadius: 4,
+                barPercentage: 0.6
+            },
+            {
+                label: 'Returned Material (Pcs)',
+                data: monthlyAnalytics.returned,
+                backgroundColor: '#009fe3',
+                borderRadius: 4,
+                barPercentage: 0.6
+            }
+        ];
+    }
+
+    function updateModeHeader(mode) {
+        if (mode === 'billing') {
+            if (titleEl) titleEl.textContent = 'Monthly Hire Billing Revenue (' + monthlyAnalytics.year + ')';
+            if (iconEl) iconEl.className = 'bi bi-currency-rupee text-success';
+            if (movementBadgesEl) movementBadgesEl.classList.add('d-none');
+            if (billingBadgesEl) {
+                billingBadgesEl.classList.remove('d-none');
+                billingBadgesEl.classList.add('d-flex');
+            }
+            if (emptyEl) emptyEl.classList.toggle('d-none', Boolean(monthlyAnalytics.has_billing_data));
+            if (emptyTextEl) emptyTextEl.textContent = 'No active billing invoices recorded for ' + monthlyAnalytics.year + '.';
+        } else {
+            if (titleEl) titleEl.textContent = 'Material Dispatch & Return Analytics (' + monthlyAnalytics.year + ')';
+            if (iconEl) iconEl.className = 'bi bi-graph-up text-primary';
+            if (billingBadgesEl) {
+                billingBadgesEl.classList.add('d-none');
+                billingBadgesEl.classList.remove('d-flex');
+            }
+            if (movementBadgesEl) movementBadgesEl.classList.remove('d-none');
+            if (emptyEl) emptyEl.classList.toggle('d-none', Boolean(monthlyAnalytics.has_movement_data));
+            if (emptyTextEl) emptyTextEl.textContent = 'No material dispatch or return records for ' + monthlyAnalytics.year + '.';
+        }
+    }
+
+    // 1. Dynamic Material Dispatch & Return / Billing Analytics Chart
     if (movementCanvas && typeof Chart !== 'undefined') {
-        new Chart(movementCanvas, {
+        movementChartInstance = new Chart(movementCanvas, {
             type: 'bar',
             data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-                datasets: [
-                    {
-                        label: 'Issued Material (Pcs)',
-                        data: [120, 180, 240, 310, 290, 420, 380, 460, 520, 480, 560, 610],
-                        backgroundColor: '#264294',
-                        borderRadius: 4,
-                        barPercentage: 0.6,
-                    },
-                    {
-                        label: 'Returned Material (Pcs)',
-                        data: [80, 140, 190, 260, 250, 370, 340, 410, 470, 430, 510, 570],
-                        backgroundColor: '#009fe3',
-                        borderRadius: 4,
-                        barPercentage: 0.6,
-                    }
-                ]
+                labels: monthlyAnalytics.labels,
+                datasets: buildDatasetsForMode('movement')
             },
             options: {
                 responsive: true,
@@ -530,51 +833,124 @@ document.addEventListener('DOMContentLoaded', function () {
                     legend: {
                         position: 'top',
                         labels: {
-                            color: textColor,
+                            color: palette.textColor,
                             font: { family: "'Plus Jakarta Sans', sans-serif", weight: '600', size: 12 }
                         }
                     },
                     tooltip: {
                         mode: 'index',
-                        intersect: false
+                        intersect: false,
+                        callbacks: {
+                            label: function (context) {
+                                const val = Number(context.parsed.y || 0);
+                                if (currentMode === 'billing') {
+                                    return context.dataset.label + ': ₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                }
+                                return context.dataset.label + ': ' + val.toLocaleString('en-IN') + ' PCS';
+                            }
+                        }
                     }
                 },
                 scales: {
                     x: {
                         grid: { display: false },
-                        ticks: { color: textColor }
+                        ticks: { color: palette.textColor }
                     },
                     y: {
-                        grid: { color: gridColor },
-                        ticks: { color: textColor }
+                        beginAtZero: true,
+                        grid: { color: palette.gridColor },
+                        ticks: {
+                            color: palette.textColor,
+                            callback: function (value) {
+                                if (currentMode === 'billing') {
+                                    return '₹' + Number(value).toLocaleString('en-IN');
+                                }
+                                return Number(value).toLocaleString('en-IN');
+                            }
+                        }
                     }
                 }
             }
         });
+
+        document.querySelectorAll('[data-chart-mode]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const mode = btn.getAttribute('data-chart-mode');
+                if (!mode || mode === currentMode) {
+                    return;
+                }
+                currentMode = mode;
+
+                document.querySelectorAll('[data-chart-mode]').forEach(function (otherBtn) {
+                    const isActive = otherBtn.getAttribute('data-chart-mode') === mode;
+                    otherBtn.classList.toggle('btn-primary', isActive);
+                    otherBtn.classList.toggle('active', isActive);
+                    otherBtn.classList.toggle('btn-outline-primary', !isActive);
+                });
+
+                updateModeHeader(mode);
+                movementChartInstance.data.datasets = buildDatasetsForMode(mode);
+                movementChartInstance.update();
+            });
+        });
     }
 
-    // 2. Godowns Stock Allocation Donut Chart
+    // 2. Dynamic Godowns Allocation / Operations Doughnut Chart
     const godownCanvas = document.getElementById('godownsDoughnutChart');
-    if (godownCanvas && typeof Chart !== 'undefined') {
-        new Chart(godownCanvas, {
+    if (godownCanvas && typeof Chart !== 'undefined' && godownAnalytics.has_data) {
+        const totalGodownValue = godownAnalytics.values.reduce(function (sum, v) {
+            return sum + Number(v || 0);
+        }, 0);
+
+        godownChartInstance = new Chart(godownCanvas, {
             type: 'doughnut',
             data: {
-                labels: ['Sumit Shuttering Store (GJ)', 'Main Godown (Surat)', 'Secondary Depot (Vadodara)'],
+                labels: godownAnalytics.labels,
                 datasets: [{
-                    data: [50, 30, 20],
-                    backgroundColor: ['#264294', '#009fe3', '#f59e0b'],
+                    data: godownAnalytics.values,
+                    backgroundColor: godownAnalytics.colors,
                     borderWidth: 2,
-                    borderColor: isDark ? '#111827' : '#ffffff'
+                    borderColor: palette.surfaceBorder
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                const val = Number(context.parsed || 0);
+                                const pct = totalGodownValue > 0 ? ((val / totalGodownValue) * 100).toFixed(1) : '0.0';
+                                return context.label + ': ' + val.toLocaleString('en-IN') + ' ' + godownAnalytics.unit + ' (' + pct + '%)';
+                            }
+                        }
+                    }
                 },
                 cutout: '72%'
             }
+        });
+    }
+
+    // Keep chart theme colors synced when user toggles Dark/Light mode
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function () {
+            window.setTimeout(function () {
+                palette = getThemeColors();
+                if (movementChartInstance) {
+                    movementChartInstance.options.plugins.legend.labels.color = palette.textColor;
+                    movementChartInstance.options.scales.x.ticks.color = palette.textColor;
+                    movementChartInstance.options.scales.y.ticks.color = palette.textColor;
+                    movementChartInstance.options.scales.y.grid.color = palette.gridColor;
+                    movementChartInstance.update();
+                }
+                if (godownChartInstance) {
+                    godownChartInstance.data.datasets[0].borderColor = palette.surfaceBorder;
+                    godownChartInstance.update();
+                }
+            }, 0);
         });
     }
 });

@@ -59,9 +59,9 @@ class AllPagesThemeTest extends TestCase
             route('admin.debit-notes.index'),
             route('admin.debit-notes.create'),
 
-            // Administration
+            // Administration & Profile
             route('admin.users'),
-            route('admin.settings'),
+            route('admin.profile'),
             route('admin.roles'),
             route('admin.activity-log'),
         ];

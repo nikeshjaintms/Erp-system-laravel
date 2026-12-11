@@ -3,18 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\BillingInvoice;
+use App\Models\BillingNote;
 use App\Models\ClientIssue;
-use App\Models\ClientIssueItem;
 use App\Models\ClientReceive;
-use App\Models\ClientReceiveItem;
 use App\Models\clients;
 use App\Models\Godown;
 use App\Models\Item;
+use App\Models\Quotation;
 use App\Models\User;
 use App\Models\WorkOrder;
 use App\Services\ItemService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -23,25 +26,58 @@ class AdminController extends Controller
     /**
      * Display the main ERP Admin Dashboard.
      */
-    public function dashboard()
+    public function dashboard(Request $request): View
     {
+        $availableYears = $this->resolveAvailableYears();
+        $selectedYear = $request->filled('year') ? (int) $request->input('year') : (int) now()->year;
+        if (! in_array($selectedYear, $availableYears, true)) {
+            $availableYears[] = $selectedYear;
+            rsort($availableYears);
+        }
+
         // 1. Live Core Business Metrics
-        $totalBilling = BillingInvoice::where('status', '!=', 'Cancelled')->sum('net_amt');
+        $totalBilling = (float) BillingInvoice::where('status', 'Active')->sum('net_amt');
         $totalInvoicesCount = BillingInvoice::count();
         $activeInvoicesCount = BillingInvoice::where('status', 'Active')->count();
+        $cancelledInvoicesCount = max(0, $totalInvoicesCount - $activeInvoicesCount);
 
         $activeWorkOrdersCount = WorkOrder::where('status', 'Active')->count();
+        $completedWorkOrdersCount = WorkOrder::where('status', 'Completed')->count();
         $totalWorkOrdersCount = WorkOrder::count();
 
         $totalClientsCount = clients::count();
-        $totalGodownsCount = Godown::count();
-        $totalItemsCount = Item::count();
-        $totalStockQty = Item::sum('current_stock');
+        $activeClientsCount = clients::where(function ($query) {
+            $query->whereHas('clientIssues', fn ($q) => $q->where('status', '!=', 'Cancelled'))
+                ->orWhereHas('workOrders', fn ($q) => $q->where('status', 'Active'))
+                ->orWhereHas('billingInvoices', fn ($q) => $q->where('status', 'Active'));
+        })->count();
 
-        $totalIssuesCount = ClientIssue::count();
-        $totalReceivesCount = ClientReceive::count();
-        $totalIssuedItems = ClientIssueItem::sum('quantity');
-        $totalReturnedItems = ClientReceiveItem::sum('quantity');
+        $totalQuotationsCount = Quotation::count();
+        $activeQuotationsCount = Quotation::whereIn('status', ['Active', 'Approved'])->count();
+
+        $totalGodownsCount = Godown::where('is_active', true)->count();
+        $totalItemsCount = Item::count();
+        $activeItemsCount = Item::where('is_active', true)->count();
+        $totalStockQty = (float) Item::sum('current_stock');
+        $lowStockCount = Item::active()->lowStock()->count();
+
+        $totalIssuesAllCount = ClientIssue::count();
+        $activeIssuesCount = ClientIssue::where('status', '!=', 'Cancelled')->count();
+        $totalReceivesAllCount = ClientReceive::count();
+        $activeReceivesCount = ClientReceive::where('status', '!=', 'Cancelled')->count();
+
+        $totalIssuedItems = (float) ClientIssue::where('status', '!=', 'Cancelled')->sum('total_quantity');
+        $totalReturnedItems = (float) ClientReceive::where('status', '!=', 'Cancelled')->sum('total_quantity');
+
+        $creditNotesCount = BillingNote::where('note_type', 'Credit Note')->where('status', 'Active')->count();
+        $creditNotesTotal = (float) BillingNote::where('note_type', 'Credit Note')->where('status', 'Active')->sum('net_amt');
+        $debitNotesCount = BillingNote::where('note_type', 'Debit Note')->where('status', 'Active')->count();
+        $debitNotesTotal = (float) BillingNote::where('note_type', 'Debit Note')->where('status', 'Active')->sum('net_amt');
+
+        $billingSubtext = "Across {$activeInvoicesCount} active ".($activeInvoicesCount === 1 ? 'invoice' : 'invoices');
+        if ($cancelledInvoicesCount > 0) {
+            $billingSubtext .= " · {$cancelledInvoicesCount} cancelled";
+        }
 
         // Formatted metrics for display
         $metrics = [
@@ -49,80 +85,291 @@ class AdminController extends Controller
                 'raw' => $totalBilling,
                 'value' => '₹'.number_format($totalBilling, 2),
                 'count' => $totalInvoicesCount,
-                'subtext' => "Across {$activeInvoicesCount} active billing cycles",
+                'active_count' => $activeInvoicesCount,
+                'cancelled_count' => $cancelledInvoicesCount,
+                'subtext' => $billingSubtext,
             ],
             'work_orders' => [
                 'value' => number_format($activeWorkOrdersCount),
                 'total' => $totalWorkOrdersCount,
+                'completed' => $completedWorkOrdersCount,
                 'subtext' => "{$totalWorkOrdersCount} total rate contracts",
             ],
             'clients' => [
                 'value' => number_format($totalClientsCount),
-                'subtext' => 'Enterprise corporate contractors',
+                'active_count' => $activeClientsCount,
+                'subtext' => "{$activeClientsCount} active · {$totalQuotationsCount} quotations",
             ],
             'inventory_stock' => [
                 'value' => number_format($totalStockQty, 0).' PCS',
-                'subtext' => "{$totalItemsCount} catalogued SKUs across {$totalGodownsCount} yards",
+                'raw' => $totalStockQty,
+                'low_stock_count' => $lowStockCount,
+                'subtext' => "{$activeItemsCount} active of {$totalItemsCount} SKUs · {$totalGodownsCount} yards",
             ],
             'dispatches' => [
-                'issues_count' => $totalIssuesCount,
+                'issues_count' => $totalIssuesAllCount,
+                'active_issues_count' => $activeIssuesCount,
                 'issued_qty' => number_format($totalIssuedItems, 0).' PCS',
-                'receives_count' => $totalReceivesCount,
+                'receives_count' => $totalReceivesAllCount,
+                'active_receives_count' => $activeReceivesCount,
                 'returned_qty' => number_format($totalReturnedItems, 0).' PCS',
+            ],
+            'billing_notes' => [
+                'credit_count' => $creditNotesCount,
+                'credit_total' => $creditNotesTotal,
+                'debit_count' => $debitNotesCount,
+                'debit_total' => $debitNotesTotal,
+            ],
+            'quotations' => [
+                'total_count' => $totalQuotationsCount,
+                'active_count' => $activeQuotationsCount,
             ],
         ];
 
-        // 2. Recent Operations: Delivery Challans (Issues)
-        $recentIssues = ClientIssue::with(['client', 'creator'])
+        // 2. Dynamic Chart Data: Monthly Material Flow & Billing Revenue
+        $chartData = $this->buildMonthlyAnalytics($selectedYear);
+
+        // 3. Dynamic Godowns Allocation & Operations Analytics
+        $godownAnalytics = $this->buildGodownsAnalytics($totalStockQty);
+        $godownsList = $godownAnalytics['godowns'];
+        $godownChartData = $godownAnalytics['chart'];
+
+        // 4. Recent Operations: Delivery Challans (Issues)
+        $recentIssues = ClientIssue::with(['client', 'creator', 'godownFacility'])
             ->latest('date')
+            ->latest('id')
             ->take(5)
             ->get();
 
-        // 3. Recent Operations: Inward Return Receipts
-        $recentReceives = ClientReceive::with(['client', 'creator'])
+        // 5. Recent Operations: Inward Return Receipts
+        $recentReceives = ClientReceive::with(['client', 'creator', 'godownRecord'])
             ->latest('date')
+            ->latest('id')
             ->take(5)
             ->get();
 
-        // 4. Recent Work Orders
-        $recentWorkOrders = WorkOrder::with('client')
+        // 6. Recent Work Orders
+        $recentWorkOrders = WorkOrder::with(['client', 'items'])
             ->latest('date')
+            ->latest('id')
             ->take(5)
             ->get();
 
-        // 5. Recent Invoices
+        // 7. Recent Invoices
         $recentInvoices = BillingInvoice::with('client')
             ->latest('date')
+            ->latest('id')
             ->take(5)
             ->get();
 
-        // 6. Real-time Audit Trail Activities
+        // 8. Recent Quotations
+        $recentQuotations = Quotation::with('client')
+            ->latest('date')
+            ->latest('id')
+            ->take(5)
+            ->get();
+
+        // 9. Real-time Audit Trail Activities
         $recentActivities = Activity::with('causer')
             ->latest()
             ->take(6)
             ->get();
 
-        // 7. Storage Yards / Godowns with active data
-        $godownsList = Godown::where('is_active', true)
-            ->withCount('clientIssues')
-            ->get();
-
-        // 8. Low / Reorder Stock Items
-        $criticalStockItems = Item::where('current_stock', '<=', 100)
+        // 10. Low / Reorder Stock Items
+        $criticalStockItems = Item::active()
+            ->lowStock()
             ->orderBy('current_stock', 'asc')
-            ->take(4)
+            ->take(5)
             ->get();
 
         return view('admin.dashboard', compact(
+            'availableYears',
+            'selectedYear',
             'metrics',
+            'chartData',
+            'godownsList',
+            'godownChartData',
             'recentIssues',
             'recentReceives',
             'recentWorkOrders',
             'recentInvoices',
+            'recentQuotations',
             'recentActivities',
-            'godownsList',
             'criticalStockItems'
         ));
+    }
+
+    /**
+     * Collect distinct years present across operational and billing tables.
+     *
+     * @return list<int>
+     */
+    private function resolveAvailableYears(): array
+    {
+        $driver = DB::connection()->getDriverName();
+        $yearExpr = $driver === 'sqlite' ? "CAST(strftime('%Y', date) AS INTEGER)" : 'YEAR(date)';
+
+        $years = collect([(int) now()->year]);
+
+        foreach (['client_issues', 'client_receives', 'billing_invoices'] as $table) {
+            $tableYears = DB::table($table)
+                ->whereNotNull('date')
+                ->selectRaw("DISTINCT {$yearExpr} as yr")
+                ->pluck('yr')
+                ->map(fn ($yr) => (int) $yr)
+                ->filter(fn (int $yr) => $yr > 1900);
+
+            $years = $years->merge($tableYears);
+        }
+
+        return $years->unique()->sortDesc()->values()->all();
+    }
+
+    /**
+     * Build 12-month material dispatch, return, and billing analytics for the given year.
+     *
+     * @return array{
+     *     year: int,
+     *     labels: list<string>,
+     *     issued: list<float>,
+     *     returned: list<float>,
+     *     billing: list<float>,
+     *     year_issued_total: float,
+     *     year_returned_total: float,
+     *     year_billing_total: float,
+     *     has_movement_data: bool,
+     *     has_billing_data: bool
+     * }
+     */
+    private function buildMonthlyAnalytics(int $year): array
+    {
+        $labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        $issuedBuckets = array_fill(1, 12, 0.0);
+        $returnedBuckets = array_fill(1, 12, 0.0);
+        $billingBuckets = array_fill(1, 12, 0.0);
+
+        $issues = ClientIssue::where('status', '!=', 'Cancelled')
+            ->whereYear('date', $year)
+            ->get(['date', 'total_quantity']);
+
+        foreach ($issues as $issue) {
+            if ($issue->date) {
+                $issuedBuckets[(int) $issue->date->month] += (float) $issue->total_quantity;
+            }
+        }
+
+        $receives = ClientReceive::where('status', '!=', 'Cancelled')
+            ->whereYear('date', $year)
+            ->get(['date', 'total_quantity']);
+
+        foreach ($receives as $receive) {
+            if ($receive->date) {
+                $returnedBuckets[(int) $receive->date->month] += (float) $receive->total_quantity;
+            }
+        }
+
+        $invoices = BillingInvoice::where('status', 'Active')
+            ->whereYear('date', $year)
+            ->get(['date', 'net_amt']);
+
+        foreach ($invoices as $invoice) {
+            if ($invoice->date) {
+                $billingBuckets[(int) $invoice->date->month] += (float) $invoice->net_amt;
+            }
+        }
+
+        $issued = array_map(fn (float $val) => round($val, 2), array_values($issuedBuckets));
+        $returned = array_map(fn (float $val) => round($val, 2), array_values($returnedBuckets));
+        $billing = array_map(fn (float $val) => round($val, 2), array_values($billingBuckets));
+
+        $yearIssuedTotal = round(array_sum($issued), 2);
+        $yearReturnedTotal = round(array_sum($returned), 2);
+        $yearBillingTotal = round(array_sum($billing), 2);
+
+        return [
+            'year' => $year,
+            'labels' => $labels,
+            'issued' => $issued,
+            'returned' => $returned,
+            'billing' => $billing,
+            'year_issued_total' => $yearIssuedTotal,
+            'year_returned_total' => $yearReturnedTotal,
+            'year_billing_total' => $yearBillingTotal,
+            'has_movement_data' => ($yearIssuedTotal > 0 || $yearReturnedTotal > 0),
+            'has_billing_data' => $yearBillingTotal > 0,
+        ];
+    }
+
+    /**
+     * Build dynamic storage yard stock & operational activity breakdown per active godown.
+     *
+     * @return array{
+     *     godowns: Collection<int, Godown>,
+     *     chart: array{
+     *         labels: list<string>,
+     *         values: list<float>,
+     *         colors: list<string>,
+     *         mode: string,
+     *         unit: string,
+     *         has_data: bool,
+     *         unallocated_stock: float
+     *     }
+     * }
+     */
+    private function buildGodownsAnalytics(float $totalGlobalStock): array
+    {
+        $palette = ['#264294', '#009fe3', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444', '#14b8a6', '#ec4899'];
+
+        $godowns = Godown::where('is_active', true)
+            ->withSum('itemStocks', 'current_stock')
+            ->withCount([
+                'clientIssues as active_issues_count' => fn ($q) => $q->where('status', '!=', 'Cancelled'),
+                'clientReceives as active_receives_count' => fn ($q) => $q->where('status', '!=', 'Cancelled'),
+                'billingInvoices as active_invoices_count' => fn ($q) => $q->where('status', 'Active'),
+            ])
+            ->orderBy('id')
+            ->get();
+
+        $totalGodownStock = (float) $godowns->sum(fn (Godown $godown) => (float) ($godown->item_stocks_sum_current_stock ?? 0));
+        $mode = $totalGodownStock > 0 ? 'stock' : 'operations';
+        $unit = $mode === 'stock' ? 'PCS' : 'Ops';
+
+        $labels = [];
+        $values = [];
+        $colors = [];
+
+        foreach ($godowns as $index => $godown) {
+            $color = $palette[$index % count($palette)];
+            $stockQty = round((float) ($godown->item_stocks_sum_current_stock ?? 0), 2);
+            $opsCount = (int) $godown->active_issues_count + (int) $godown->active_receives_count + (int) $godown->active_invoices_count;
+            $metricValue = $mode === 'stock' ? $stockQty : (float) $opsCount;
+
+            $godown->setAttribute('dashboard_color', $color);
+            $godown->setAttribute('dashboard_stock_qty', $stockQty);
+            $godown->setAttribute('dashboard_ops_count', $opsCount);
+            $godown->setAttribute('dashboard_metric_value', $metricValue);
+
+            $labels[] = $godown->city ? "{$godown->name} ({$godown->city})" : $godown->name;
+            $values[] = $metricValue;
+            $colors[] = $color;
+        }
+
+        $unallocatedStock = $mode === 'stock'
+            ? max(0.0, round($totalGlobalStock - $totalGodownStock, 2))
+            : 0.0;
+
+        return [
+            'godowns' => $godowns,
+            'chart' => [
+                'labels' => $labels,
+                'values' => $values,
+                'colors' => $colors,
+                'mode' => $mode,
+                'unit' => $unit,
+                'has_data' => array_sum($values) > 0,
+                'unallocated_stock' => $unallocatedStock,
+            ],
+        ];
     }
 
     /**
@@ -273,14 +520,6 @@ class AdminController extends Controller
         ];
 
         return view('admin.customers.index', compact('customers'));
-    }
-
-    /**
-     * Display System Settings.
-     */
-    public function settings()
-    {
-        return view('admin.settings.index');
     }
 
     /**

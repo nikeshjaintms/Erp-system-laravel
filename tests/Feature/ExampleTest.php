@@ -134,13 +134,16 @@ class ExampleTest extends TestCase
     }
 
     /**
-     * Test admin settings page returns success.
+     * Test admin profile page returns success and settings redirects to profile.
      */
     public function test_admin_settings_returns_success(): void
     {
-        $response = $this->actingAs($this->admin)->get('/admin/settings');
+        $this->actingAs($this->admin)->get('/admin/settings')
+            ->assertRedirect('/admin/profile');
+
+        $response = $this->actingAs($this->admin)->get('/admin/profile');
         $response->assertStatus(200);
-        $response->assertSee('ERP System Settings');
+        $response->assertSee('My Profile');
     }
 
     /**

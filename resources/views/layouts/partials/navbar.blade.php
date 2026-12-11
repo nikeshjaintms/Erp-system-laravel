@@ -101,8 +101,7 @@
                     <div class="text-muted small">{{ $authEmail }}</div>
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill mt-1" style="font-size: 0.7rem;">{{ $authRole }}</span>
                 </li>
-                <li><a class="dropdown-item dropdown-item-erp mt-1" href="{{ route('admin.settings') }}"><i class="bi bi-person"></i> My Profile</a></li>
-                <li><a class="dropdown-item dropdown-item-erp" href="{{ route('admin.settings') }}"><i class="bi bi-sliders"></i> System Settings</a></li>
+                <li><a class="dropdown-item dropdown-item-erp mt-1" href="{{ route('admin.profile') }}"><i class="bi bi-person"></i> My Profile</a></li>
                 <li><hr class="dropdown-divider border-secondary-subtle"></li>
                 <li><a class="dropdown-item dropdown-item-erp text-danger" href="{{ route('logout') }}"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
             </ul>

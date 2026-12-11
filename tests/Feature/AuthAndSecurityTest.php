@@ -107,6 +107,7 @@ class AuthAndSecurityTest extends TestCase
             route('admin.debit-notes.create'),
             route('admin.users'),
             route('admin.users.export'),
+            route('admin.profile'),
             route('admin.settings'),
             route('admin.roles'),
             route('admin.activity-log'),
@@ -137,7 +138,6 @@ class AuthAndSecurityTest extends TestCase
             route('admin.credit-notes.index'),
             route('admin.debit-notes.index'),
             route('admin.users'),
-            route('admin.settings'),
             route('admin.roles'),
             route('admin.activity-log'),
         ];

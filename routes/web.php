@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ClientReceiveController;
 use App\Http\Controllers\Admin\ClientsController;
 use App\Http\Controllers\Admin\GodownController;
 use App\Http\Controllers\Admin\ItemController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\QuotationController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\UserController;
@@ -43,9 +44,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureActiveUser::cl
         Route::get('/roles', [AdminController::class, 'roles'])->name('roles');
     });
 
-    Route::get('/settings', [AdminController::class, 'settings'])
-        ->middleware('can:manage-settings')
-        ->name('settings');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/settings', fn () => redirect()->route('admin.profile'))->name('settings');
 
     Route::middleware('can:view-activity-log')->group(function () {
         Route::get('/activity-log', [AdminController::class, 'activityLog'])->name('activity-log');
