@@ -156,14 +156,14 @@
             </a>
         </div>
 
-        <div class="nav-item">
+        {{-- <div class="nav-item">
             <a href="{{ route('admin.settings') }}" class="nav-link-item {{ request()->routeIs('admin.settings*') ? 'active' : '' }}">
                 <span class="nav-link-main">
                     <i class="bi bi-sliders nav-icon"></i>
                     <span class="nav-text">System Settings</span>
                 </span>
             </a>
-        </div>
+        </div> --}}
 
         <div class="nav-item">
             <a href="{{ route('admin.roles') }}" class="nav-link-item {{ request()->routeIs('admin.roles*') ? 'active' : '' }}">
