@@ -85,6 +85,7 @@ class ClientManagementTest extends TestCase
     public function test_client_can_be_created_with_valid_10_digit_phone(): void
     {
         $payload = [
+            'client_code' => 'CL-0001',
             'name' => 'Test Client Pvt Ltd',
             'email' => 'info@testclient.com',
             'phone' => '9988776655',
@@ -99,6 +100,7 @@ class ClientManagementTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('clients', [
+            'client_code' => 'CL-0001',
             'name' => 'Test Client Pvt Ltd',
             'email' => 'info@testclient.com',
             'phone' => '9988776655',
@@ -108,6 +110,7 @@ class ClientManagementTest extends TestCase
     public function test_client_phone_must_be_exactly_10_digits(): void
     {
         $payloadShort = [
+            'client_code' => 'CL-0002',
             'name' => 'Invalid Phone Client',
             'email' => 'invalid@example.com',
             'phone' => '98765', // only 5 digits
@@ -119,6 +122,7 @@ class ClientManagementTest extends TestCase
         ]);
 
         $payloadAlpha = [
+            'client_code' => 'CL-0003',
             'name' => 'Alpha Phone Client',
             'email' => 'alpha@example.com',
             'phone' => '98765ABCDE',
@@ -133,6 +137,7 @@ class ClientManagementTest extends TestCase
     public function test_client_email_must_be_valid_email_format(): void
     {
         $payload = [
+            'client_code' => 'CL-0004',
             'name' => 'Invalid Email Client',
             'email' => 'not-an-email',
             'phone' => '9876543210',
@@ -147,12 +152,14 @@ class ClientManagementTest extends TestCase
     public function test_client_can_be_updated(): void
     {
         $client = clients::create([
+            'client_code' => 'CL-0005',
             'name' => 'Old Name Ltd',
             'email' => 'old@example.com',
             'phone' => '9876543210',
         ]);
 
         $response = $this->actingAs($this->user)->put(route('admin.clients.update', $client), [
+            'client_code' => 'CL-0005',
             'name' => 'New Name Ltd',
             'email' => 'old@example.com',
             'phone' => '9999999999',
@@ -202,6 +209,7 @@ class ClientManagementTest extends TestCase
             ->assertSee('unique@client.com');
 
         $dupResponse = $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'client_code' => 'CL-0006',
             'name' => 'Duplicate Email Client',
             'email' => 'unique@client.com',
             'phone' => '9123456789',
@@ -212,6 +220,7 @@ class ClientManagementTest extends TestCase
     public function test_gst_format_validation_and_linked_client_delete_protection(): void
     {
         $badGst = $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'client_code' => 'CL-0007',
             'name' => 'Bad GST Client',
             'email' => 'badgst@client.com',
             'phone' => '9876543210',
@@ -220,6 +229,7 @@ class ClientManagementTest extends TestCase
         $badGst->assertSessionHasErrors(['gst_number']);
 
         $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'client_code' => 'CL-0008',
             'name' => 'Valid Lowercase GST Client',
             'email' => 'validgst@client.com',
             'phone' => '9876543210',
@@ -239,20 +249,37 @@ class ClientManagementTest extends TestCase
         $this->assertDatabaseHas('clients', ['id' => $client->id]);
     }
 
-    public function test_client_code_is_auto_generated_when_omitted_and_can_be_customized(): void
+    public function test_client_code_is_required_normalized_and_not_auto_generated(): void
     {
-        $this->actingAs($this->user)->post(route('admin.clients.store'), [
-            'name' => 'Auto Code Client One',
-            'email' => 'autocode1@client.com',
-            'phone' => '9876543210',
-        ])->assertRedirect(route('admin.clients.index'));
-
-        $first = clients::where('email', 'autocode1@client.com')->firstOrFail();
-        $this->assertSame('CL-0001', $first->client_code);
-
         $this->actingAs($this->user)->get(route('admin.clients.create'))
             ->assertOk()
-            ->assertSee('CL-0002');
+            ->assertDontSee('CL-0001"');
+
+        $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'name' => 'Missing Code Client',
+            'email' => 'missingcode@client.com',
+            'phone' => '9876543210',
+        ])->assertSessionHasErrors([
+            'client_code' => 'The Client Code field is required.',
+        ]);
+
+        $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'client_code' => '   ',
+            'name' => 'Blank Code Client',
+            'email' => 'blankcode@client.com',
+            'phone' => '9876543212',
+        ])->assertSessionHasErrors([
+            'client_code' => 'The Client Code field is required.',
+        ]);
+
+        $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'client_code' => str_repeat('A', 51),
+            'name' => 'Long Code Client',
+            'email' => 'longcode@client.com',
+            'phone' => '9876543213',
+        ])->assertSessionHasErrors([
+            'client_code' => 'The Client Code cannot exceed 50 characters.',
+        ]);
 
         $this->actingAs($this->user)->post(route('admin.clients.store'), [
             'client_code' => '  rel-01  ',
@@ -263,16 +290,6 @@ class ClientManagementTest extends TestCase
 
         $custom = clients::where('email', 'customcode@client.com')->firstOrFail();
         $this->assertSame('REL-01', $custom->client_code);
-
-        $this->actingAs($this->user)->post(route('admin.clients.store'), [
-            'client_code' => '   ',
-            'name' => 'Blank Code Client',
-            'email' => 'blankcode@client.com',
-            'phone' => '9876543212',
-        ])->assertRedirect(route('admin.clients.index'));
-
-        $blank = clients::where('email', 'blankcode@client.com')->firstOrFail();
-        $this->assertSame('CL-0002', $blank->client_code);
     }
 
     public function test_client_code_uniqueness_and_update_validation(): void
@@ -295,21 +312,27 @@ class ClientManagementTest extends TestCase
             'name' => 'Duplicate Code Client',
             'email' => 'dupcode@client.com',
             'phone' => '9876543212',
-        ])->assertSessionHasErrors(['client_code']);
+        ])->assertSessionHasErrors([
+            'client_code' => 'This Client Code is already registered in Client Master.',
+        ]);
 
         $this->actingAs($this->user)->put(route('admin.clients.update', $clientB), [
             'client_code' => 'CL-1001',
             'name' => 'Client Beta',
             'email' => 'beta@client.com',
             'phone' => '9876543211',
-        ])->assertSessionHasErrors(['client_code']);
+        ])->assertSessionHasErrors([
+            'client_code' => 'This Client Code is already registered in Client Master.',
+        ]);
 
         $this->actingAs($this->user)->put(route('admin.clients.update', $clientB), [
             'client_code' => '',
             'name' => 'Client Beta',
             'email' => 'beta@client.com',
             'phone' => '9876543211',
-        ])->assertSessionHasErrors(['client_code']);
+        ])->assertSessionHasErrors([
+            'client_code' => 'The Client Code field is required.',
+        ]);
 
         $this->actingAs($this->user)->put(route('admin.clients.update', $clientB), [
             'client_code' => 'cl-2002',

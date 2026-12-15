@@ -47,7 +47,7 @@ class UpdateClientRequest extends FormRequest
         $clientId = $client instanceof clients ? $client->id : $client;
 
         return [
-            'client_code' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('clients', 'client_code')->ignore($clientId)],
+            'client_code' => ['required', 'string', 'max:50', Rule::unique('clients', 'client_code')->ignore($clientId)],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email:filter', 'max:255', Rule::unique('clients', 'email')->ignore($clientId)],
             'phone' => ['required', 'digits:10'],
@@ -66,8 +66,9 @@ class UpdateClientRequest extends FormRequest
     {
         return [
             'client_code.required' => 'The Client Code field is required.',
+            'client_code.string' => 'The Client Code must be a valid text value.',
             'client_code.max' => 'The Client Code cannot exceed 50 characters.',
-            'client_code.unique' => 'This Client Code is already assigned to another client.',
+            'client_code.unique' => 'This Client Code is already registered in Client Master.',
             'name.required' => 'The Client / Company Name field is required.',
             'name.max' => 'The Client / Company Name cannot exceed 255 characters.',
             'email.required' => 'The Client Email Address field is required.',

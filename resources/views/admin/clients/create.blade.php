@@ -34,17 +34,16 @@
 
                         <div class="row g-3">
                             <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold">Client Code</label>
-                                <input type="text" name="client_code" class="form-control font-monospace text-uppercase @error('client_code') is-invalid @enderror" placeholder="e.g. CL-0001" value="{{ old('client_code', $suggestedCode ?? '') }}" maxlength="50">
+                                <label class="form-label small fw-semibold">Client Code <span class="text-danger">*</span></label>
+                                <input type="text" name="client_code" class="form-control font-monospace text-uppercase @error('client_code') is-invalid @enderror" placeholder="e.g. CL-0001" value="{{ old('client_code') }}" maxlength="50" required autofocus>
                                 @error('client_code')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-                                <div class="form-text text-muted">Auto-generated if left blank.</div>
                             </div>
 
                             <div class="col-12 col-md-8">
                                 <label class="form-label small fw-semibold">Client / Company Name <span class="text-danger">*</span></label>
-                                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" placeholder="e.g. Reliance Projects Ltd" value="{{ old('name') }}" autofocus>
+                                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" placeholder="e.g. Reliance Projects Ltd" value="{{ old('name') }}">
                                 @error('name')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

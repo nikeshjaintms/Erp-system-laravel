@@ -145,9 +145,7 @@ class ClientsController extends Controller
      */
     public function create(): View
     {
-        $suggestedCode = clients::generateNextCode();
-
-        return view('admin.clients.create', compact('suggestedCode'));
+        return view('admin.clients.create');
     }
 
     /**

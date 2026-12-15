@@ -41,7 +41,7 @@ class StoreClientRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'client_code' => ['nullable', 'string', 'max:50', 'unique:clients,client_code'],
+            'client_code' => ['required', 'string', 'max:50', 'unique:clients,client_code'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email:filter', 'max:255', 'unique:clients,email'],
             'phone' => ['required', 'digits:10'],
@@ -59,8 +59,10 @@ class StoreClientRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'client_code.required' => 'The Client Code field is required.',
+            'client_code.string' => 'The Client Code must be a valid text value.',
             'client_code.max' => 'The Client Code cannot exceed 50 characters.',
-            'client_code.unique' => 'This Client Code is already assigned to another client.',
+            'client_code.unique' => 'This Client Code is already registered in Client Master.',
             'name.required' => 'The Client / Company Name field is required.',
             'name.max' => 'The Client / Company Name cannot exceed 255 characters.',
             'email.required' => 'The Client Email Address field is required.',

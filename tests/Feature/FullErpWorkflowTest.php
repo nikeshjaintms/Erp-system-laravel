@@ -62,6 +62,7 @@ class FullErpWorkflowTest extends TestCase
         $this->assertSame(100.0, (float) $item->current_stock);
 
         $this->post(route('admin.clients.store'), [
+            'client_code' => 'E2E-CL-01',
             'name' => 'E2E Infra Builders',
             'email' => 'e2e@infra.test',
             'phone' => '9876543210',

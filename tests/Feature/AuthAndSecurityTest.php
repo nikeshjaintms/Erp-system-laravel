@@ -171,6 +171,7 @@ class AuthAndSecurityTest extends TestCase
         $xssName = '<script>alert("xss")</script> Safe Builders';
         $this->actingAs($this->superAdmin)
             ->post(route('admin.clients.store'), [
+                'client_code' => 'CL-XSS-01',
                 'name' => $xssName,
                 'email' => 'xss@builders.test',
                 'phone' => '9876543210',
