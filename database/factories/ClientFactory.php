@@ -18,6 +18,7 @@ class ClientFactory extends Factory
     public function definition(): array
     {
         return [
+            'client_code' => 'CL-'.fake()->unique()->numerify('#####'),
             'name' => fake()->company(),
             'phone' => fake()->numerify('9#########'),
             'email' => fake()->unique()->safeEmail(),

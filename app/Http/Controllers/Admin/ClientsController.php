@@ -30,7 +30,8 @@ class ClientsController extends Controller
 
             if (! empty($search)) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
+                    $q->where('client_code', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%")
                         ->orWhere('gst_number', 'like', "%{$search}%");
@@ -42,10 +43,11 @@ class ClientsController extends Controller
             // Orderable columns
             $columns = [
                 0 => 'id',
-                1 => 'name',
-                2 => 'phone',
-                3 => 'gst_number',
-                4 => 'permanent_address',
+                1 => 'client_code',
+                2 => 'name',
+                3 => 'phone',
+                4 => 'gst_number',
+                5 => 'permanent_address',
             ];
 
             $orderColumnIndex = (int) $request->input('order.0.column', 0);
@@ -60,6 +62,10 @@ class ClientsController extends Controller
             $data = [];
             foreach ($clients as $index => $client) {
                 $srNo = $start + $index + 1;
+
+                $codeHtml = $client->client_code
+                    ? '<span class="badge bg-secondary-subtle text-dark border border-secondary-subtle font-monospace">'.e($client->client_code).'</span>'
+                    : '<span class="text-muted small">—</span>';
 
                 $detailsHtml = '
                     <div class="d-flex align-items-center gap-3">
@@ -114,6 +120,7 @@ class ClientsController extends Controller
 
                 $data[] = [
                     'id' => '<span class="font-monospace text-muted small fw-semibold">'.$srNo.'</span>',
+                    'client_code' => $codeHtml,
                     'name' => $detailsHtml,
                     'phone' => $contactHtml,
                     'gst_number' => $gstHtml,
@@ -138,7 +145,9 @@ class ClientsController extends Controller
      */
     public function create(): View
     {
-        return view('admin.clients.create');
+        $suggestedCode = clients::generateNextCode();
+
+        return view('admin.clients.create', compact('suggestedCode'));
     }
 
     /**

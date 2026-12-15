@@ -150,13 +150,14 @@
                                 <option value="">-- Search &amp; Select Client --</option>
                                 @foreach($clients as $c)
                                     <option value="{{ $c->id }}" 
+                                            data-code="{{ $c->client_code }}"
                                             data-phone="{{ $c->phone }}"
                                             data-email="{{ $c->email }}"
                                             data-gst="{{ $c->gst_number }}"
                                             data-site="{{ $c->site_address }}"
                                             data-billing="{{ $c->permanent_address }}"
                                             {{ old('client_id') == $c->id ? 'selected' : '' }}>
-                                        {{ $c->name }} ({{ $c->phone ?: 'No Phone' }})
+                                        {{ $c->client_code ? '['.$c->client_code.'] ' : '' }}{{ $c->name }} ({{ $c->phone ?: 'No Phone' }})
                                     </option>
                                 @endforeach
                             </select>

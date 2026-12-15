@@ -35,6 +35,7 @@ class ClientSampleSeeder extends Seeder
             clients::firstOrCreate(
                 ['email' => 'contact.client'.$num.'@industry.com'],
                 [
+                    'client_code' => 'CL-'.str_pad((string) $num, 4, '0', STR_PAD_LEFT),
                     'name' => $company,
                     'phone' => '98'.str_pad((string) (10000000 + $num), 8, '0', STR_PAD_LEFT),
                     'gst_number' => '27AAAC'.str_pad((string) $num, 4, '0', STR_PAD_LEFT).'A1Z5',

@@ -238,4 +238,118 @@ class ClientManagementTest extends TestCase
 
         $this->assertDatabaseHas('clients', ['id' => $client->id]);
     }
+
+    public function test_client_code_is_auto_generated_when_omitted_and_can_be_customized(): void
+    {
+        $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'name' => 'Auto Code Client One',
+            'email' => 'autocode1@client.com',
+            'phone' => '9876543210',
+        ])->assertRedirect(route('admin.clients.index'));
+
+        $first = clients::where('email', 'autocode1@client.com')->firstOrFail();
+        $this->assertSame('CL-0001', $first->client_code);
+
+        $this->actingAs($this->user)->get(route('admin.clients.create'))
+            ->assertOk()
+            ->assertSee('CL-0002');
+
+        $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'client_code' => '  rel-01  ',
+            'name' => 'Custom Code Client',
+            'email' => 'customcode@client.com',
+            'phone' => '9876543211',
+        ])->assertRedirect(route('admin.clients.index'));
+
+        $custom = clients::where('email', 'customcode@client.com')->firstOrFail();
+        $this->assertSame('REL-01', $custom->client_code);
+
+        $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'client_code' => '   ',
+            'name' => 'Blank Code Client',
+            'email' => 'blankcode@client.com',
+            'phone' => '9876543212',
+        ])->assertRedirect(route('admin.clients.index'));
+
+        $blank = clients::where('email', 'blankcode@client.com')->firstOrFail();
+        $this->assertSame('CL-0002', $blank->client_code);
+    }
+
+    public function test_client_code_uniqueness_and_update_validation(): void
+    {
+        $clientA = clients::create([
+            'client_code' => 'CL-1001',
+            'name' => 'Client Alpha',
+            'email' => 'alpha@client.com',
+            'phone' => '9876543210',
+        ]);
+        $clientB = clients::create([
+            'client_code' => 'CL-1002',
+            'name' => 'Client Beta',
+            'email' => 'beta@client.com',
+            'phone' => '9876543211',
+        ]);
+
+        $this->actingAs($this->user)->post(route('admin.clients.store'), [
+            'client_code' => 'cl-1001',
+            'name' => 'Duplicate Code Client',
+            'email' => 'dupcode@client.com',
+            'phone' => '9876543212',
+        ])->assertSessionHasErrors(['client_code']);
+
+        $this->actingAs($this->user)->put(route('admin.clients.update', $clientB), [
+            'client_code' => 'CL-1001',
+            'name' => 'Client Beta',
+            'email' => 'beta@client.com',
+            'phone' => '9876543211',
+        ])->assertSessionHasErrors(['client_code']);
+
+        $this->actingAs($this->user)->put(route('admin.clients.update', $clientB), [
+            'client_code' => '',
+            'name' => 'Client Beta',
+            'email' => 'beta@client.com',
+            'phone' => '9876543211',
+        ])->assertSessionHasErrors(['client_code']);
+
+        $this->actingAs($this->user)->put(route('admin.clients.update', $clientB), [
+            'client_code' => 'cl-2002',
+            'name' => 'Client Beta Updated',
+            'email' => 'beta@client.com',
+            'phone' => '9876543211',
+        ])->assertRedirect(route('admin.clients.index'));
+
+        $this->assertSame('CL-2002', $clientB->refresh()->client_code);
+        $this->assertSame('CL-1001', $clientA->refresh()->client_code);
+    }
+
+    public function test_clients_datatables_ajax_returns_and_searches_by_client_code(): void
+    {
+        clients::create([
+            'client_code' => 'VIP-900',
+            'name' => 'Horizon Infra',
+            'email' => 'horizon@infra.test',
+            'phone' => '9876543210',
+        ]);
+        clients::create([
+            'client_code' => 'STD-100',
+            'name' => 'Metro Builders',
+            'email' => 'metro@builders.test',
+            'phone' => '9123456780',
+        ]);
+
+        $response = $this->actingAs($this->user)->getJson(route('admin.clients.index', [
+            'draw' => 1,
+            'start' => 0,
+            'length' => 10,
+            'search' => ['value' => 'VIP-900'],
+        ]), [
+            'HTTP_X-Requested-With' => 'XMLHttpRequest',
+        ]);
+
+        $response->assertOk();
+        $json = $response->json();
+        $this->assertSame(1, $json['recordsFiltered']);
+        $this->assertStringContainsString('VIP-900', $json['data'][0]['client_code']);
+        $this->assertStringContainsString('Horizon Infra', $json['data'][0]['name']);
+    }
 }

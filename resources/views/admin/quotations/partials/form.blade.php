@@ -188,11 +188,12 @@
                     <option value="">-- Optional: Pick Client to Auto-fill --</option>
                     @foreach ($clientsList as $client)
                         <option value="{{ $client->id }}"
+                                data-code="{{ $client->client_code }}"
                                 data-name="{{ $client->name }}"
                                 data-site="{{ $client->site_address }}"
                                 data-billing="{{ $client->permanent_address }}"
                                 {{ (string) $selectedClientId === (string) $client->id ? 'selected' : '' }}>
-                            {{ $client->name }} {{ $client->phone ? '(' . $client->phone . ')' : '' }}
+                            {{ $client->client_code ? '['.$client->client_code.'] ' : '' }}{{ $client->name }} {{ $client->phone ? '(' . $client->phone . ')' : '' }}
                         </option>
                     @endforeach
                 </select>

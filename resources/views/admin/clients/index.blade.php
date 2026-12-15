@@ -30,6 +30,7 @@
                     <thead>
                         <tr>
                             <th style="width: 50px;">#</th>
+                            <th style="width: 130px;">Client Code</th>
                             <th>Client Details</th>
                             <th style="width: 140px;">Contact</th>
                             <th style="width: 150px;">GST Number</th>
@@ -59,6 +60,7 @@
             order: [[0, 'desc']],
             columns: [
                 { data: 'id', name: 'id' },
+                { data: 'client_code', name: 'client_code' },
                 { data: 'name', name: 'name' },
                 { data: 'phone', name: 'phone' },
                 { data: 'gst_number', name: 'gst_number' },
@@ -67,7 +69,7 @@
             ],
             language: {
                 search: "_INPUT_",
-                searchPlaceholder: "Search by name, email, phone, GST...",
+                searchPlaceholder: "Search by code, name, email, phone, GST...",
                 lengthMenu: "Show _MENU_ entries",
                 processing: '<div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div> Loading clients...',
                 emptyTable: "No clients registered yet.",

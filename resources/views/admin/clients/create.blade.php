@@ -33,7 +33,16 @@
                         @endif
 
                         <div class="row g-3">
-                            <div class="col-12 col-md-6">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-semibold">Client Code</label>
+                                <input type="text" name="client_code" class="form-control font-monospace text-uppercase @error('client_code') is-invalid @enderror" placeholder="e.g. CL-0001" value="{{ old('client_code', $suggestedCode ?? '') }}" maxlength="50">
+                                @error('client_code')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text text-muted">Auto-generated if left blank.</div>
+                            </div>
+
+                            <div class="col-12 col-md-8">
                                 <label class="form-label small fw-semibold">Client / Company Name <span class="text-danger">*</span></label>
                                 <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" placeholder="e.g. Reliance Projects Ltd" value="{{ old('name') }}" autofocus>
                                 @error('name')
@@ -41,7 +50,7 @@
                                 @enderror
                             </div>
 
-                            <div class="col-12 col-md-6">
+                            <div class="col-12 col-md-4">
                                 <label class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
                                 <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="client@example.com" value="{{ old('email') }}">
                                 @error('email')
@@ -50,7 +59,7 @@
                                 <div class="form-text text-muted">Enter a valid email address (e.g. contact@company.com).</div>
                             </div>
 
-                            <div class="col-12 col-md-6">
+                            <div class="col-12 col-md-4">
                                 <label class="form-label small fw-semibold">Phone Number (10 Digits) <span class="text-danger">*</span></label>
                                 <div class="input-group has-validation">
                                     <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
@@ -70,7 +79,7 @@
                                 <div class="form-text text-muted">Enter exactly 10 digits without spaces or country code (+91).</div>
                             </div>
 
-                            <div class="col-12 col-md-6">
+                            <div class="col-12 col-md-4">
                                 <label class="form-label small fw-semibold">GST Number</label>
                                 <input type="text" name="gst_number" class="form-control font-monospace @error('gst_number') is-invalid @enderror" placeholder="27AAAAA0000A1Z5" value="{{ old('gst_number') }}">
                                 @error('gst_number')

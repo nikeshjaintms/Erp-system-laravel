@@ -212,11 +212,12 @@
                         <option value="">-- Select Client --</option>
                         @foreach($clientsList as $client)
                             <option value="{{ $client->id }}" 
+                                    data-code="{{ $client->client_code }}"
                                     data-phone="{{ $client->phone }}"
                                     data-site-address="{{ $client->site_address ?? $client->address ?? '' }}"
                                     data-billing-address="{{ $client->permanent_address ?? $client->address ?? '' }}"
                                     {{ old('client_id') == $client->id ? 'selected' : '' }}>
-                                {{ $client->name }} {{ $client->phone ? '('.$client->phone.')' : '' }}
+                                {{ $client->client_code ? '['.$client->client_code.'] ' : '' }}{{ $client->name }} {{ $client->phone ? '('.$client->phone.')' : '' }}
                             </option>
                         @endforeach
                     </select>

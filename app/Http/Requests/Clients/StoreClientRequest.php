@@ -17,10 +17,19 @@ class StoreClientRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $merge = [];
+
+        if ($this->has('client_code')) {
+            $trimmedCode = strtoupper(trim((string) $this->input('client_code')));
+            $merge['client_code'] = $trimmedCode !== '' ? $trimmedCode : null;
+        }
+
         if ($this->filled('gst_number')) {
-            $this->merge([
-                'gst_number' => strtoupper(trim((string) $this->input('gst_number'))),
-            ]);
+            $merge['gst_number'] = strtoupper(trim((string) $this->input('gst_number')));
+        }
+
+        if ($merge !== []) {
+            $this->merge($merge);
         }
     }
 
@@ -32,6 +41,7 @@ class StoreClientRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'client_code' => ['nullable', 'string', 'max:50', 'unique:clients,client_code'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email:filter', 'max:255', 'unique:clients,email'],
             'phone' => ['required', 'digits:10'],
@@ -49,6 +59,8 @@ class StoreClientRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'client_code.max' => 'The Client Code cannot exceed 50 characters.',
+            'client_code.unique' => 'This Client Code is already assigned to another client.',
             'name.required' => 'The Client / Company Name field is required.',
             'name.max' => 'The Client / Company Name cannot exceed 255 characters.',
             'email.required' => 'The Client Email Address field is required.',
