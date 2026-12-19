@@ -222,12 +222,19 @@ class ClientIssueController extends Controller
             $totalWeightActual = 0;
             $lineItemsData = [];
 
-            foreach ($validated['items'] as $row) {
+            foreach (($validated['items'] ?? []) as $row) {
+                if (empty($row['item_id']) || empty($row['quantity'])) {
+                    continue;
+                }
+
                 $qty = (float) $row['quantity'];
                 $itemWeight = (float) ($row['item_weight'] ?? 0);
                 $lineTotalWeight = $qty * $itemWeight;
 
-                $item = Item::findOrFail($row['item_id']);
+                $item = Item::find($row['item_id']);
+                if (! $item) {
+                    continue;
+                }
 
                 if (! $item->is_active) {
                     throw new \InvalidArgumentException("Cannot issue inactive item '{$item->name}' ({$item->item_code}).");

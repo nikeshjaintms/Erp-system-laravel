@@ -21,15 +21,6 @@ class StoreClientIssueRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if ($this->has('items') && is_array($this->items)) {
-            $filtered = array_filter($this->items, function ($row) {
-                return ! empty($row['item_id']) || (! empty($row['quantity']) && (float) $row['quantity'] > 0);
-            });
-            $this->merge([
-                'items' => array_values($filtered),
-            ]);
-        }
-
         $igstRate = $this->filled('igst_rate') ? (float) $this->igst_rate : 0.0;
         $cgstRate = $this->filled('cgst_rate') ? (float) $this->cgst_rate : 0.0;
         $sgstRate = $this->filled('sgst_rate') ? (float) $this->sgst_rate : 0.0;
@@ -70,14 +61,8 @@ class StoreClientIssueRequest extends FormRequest
             'site_address' => ['required', 'string', 'max:1000'],
             'billing_address' => ['required', 'string', 'max:1000'],
 
-            // Items array validation
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.item_id' => ['required', 'integer', 'exists:items,id'],
-            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
-            'items.*.rate' => ['nullable', 'numeric', 'min:0'],
-            'items.*.item_weight' => ['nullable', 'numeric', 'min:0'],
-            'items.*.total_weight' => ['nullable', 'numeric', 'min:0'],
-            'items.*.work_order_no' => ['nullable', 'string', 'max:100'],
+            // Items table validation is disabled.
+            'items' => ['nullable', 'array'],
 
             // Details tab fields (ALL MANDATORY as requested by user)
             'transporter_id' => ['required', 'string', 'max:100'],
@@ -220,11 +205,6 @@ class StoreClientIssueRequest extends FormRequest
             'truck_in_time.regex' => 'Please select a valid Truck IN Time.',
             'truck_out_time.regex' => 'Please select a valid Truck OUT Time.',
             'time_out_dispatch.regex' => 'Please select a valid Time Out Dispatch.',
-            'items.required' => 'The Line Items field is required.',
-            'items.min' => 'The Line Items field is required.',
-            'items.*.item_id.required' => 'The Item Code field is required.',
-            'items.*.quantity.required' => 'The Quantity field is required.',
-            'items.*.quantity.gt' => 'The Quantity must be greater than zero.',
         ];
     }
 }

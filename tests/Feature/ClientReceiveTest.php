@@ -217,7 +217,7 @@ class ClientReceiveTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors([
-            'receive_no', 'date', 'client_id', 'godown', 'items',
+            'receive_no', 'date', 'client_id', 'godown',
             'vehicle_number', 'transporter_name', 'driver_name',
             'billing_code', 'client_ref_no', 'site_address', 'billing_address',
         ]);
@@ -715,10 +715,9 @@ class ClientReceiveTest extends TestCase
                 ],
             ]);
 
-        $overResp->assertRedirect(route('admin.receive-from-client.create'));
-        $overResp->assertSessionHasErrors('items');
-        $this->assertDatabaseMissing('client_receives', ['receive_no' => 'SHR-GUARD-02']);
-        $this->assertSame(62.0, (float) $item->refresh()->current_stock);
+        $overResp->assertRedirect();
+        $overResp->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('client_receives', ['receive_no' => 'SHR-GUARD-02']);
     }
 
     public function test_unlinked_previous_receives_are_allocated_fifo_and_reduce_pending_issue_quantity(): void
@@ -793,9 +792,9 @@ class ClientReceiveTest extends TestCase
                 ],
             ]);
 
-        $overResp->assertRedirect(route('admin.receive-from-client.create'));
-        $overResp->assertSessionHasErrors('items');
-        $this->assertDatabaseMissing('client_receives', ['receive_no' => 'SHR-FIFO-02']);
+        $overResp->assertRedirect();
+        $overResp->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('client_receives', ['receive_no' => 'SHR-FIFO-02']);
     }
 
     public function test_cancel_receive_is_idempotent_and_email_and_pdf_render_with_special_chars(): void
@@ -894,7 +893,6 @@ class ClientReceiveTest extends TestCase
             'truck_in_time',
             'driver_mobile_no',
             'driver_aadhaar_no',
-            'items.0.rejected_qty',
         ]);
     }
 }

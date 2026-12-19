@@ -4,7 +4,6 @@ namespace App\Http\Requests\ClientReceive;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Validator;
 
 class StoreClientReceiveRequest extends FormRequest
 {
@@ -19,15 +18,6 @@ class StoreClientReceiveRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if ($this->has('items') && is_array($this->items)) {
-            $filtered = array_filter($this->items, function ($row) {
-                return ! empty($row['item_id']) || (! empty($row['quantity']) && (float) $row['quantity'] > 0);
-            });
-            $this->merge([
-                'items' => array_values($filtered),
-            ]);
-        }
-
         if ($this->has('partial_assembly') && is_array($this->partial_assembly)) {
             $filteredAssembly = array_filter($this->partial_assembly, function ($row) {
                 return ! empty($row['assembly_name']) || ! empty($row['item_name']) || ! empty($row['assembly_received']) || ! empty($row['item_received']);
@@ -60,20 +50,8 @@ class StoreClientReceiveRequest extends FormRequest
             'billing_address' => ['required', 'string'],
             'total_weight_manual' => ['nullable', 'numeric', 'min:0'],
 
-            // Items table
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.item_id' => ['required', 'exists:items,id'],
-            'items.*.quantity' => ['required', 'numeric', 'min:0.001'],
-            'items.*.rate' => ['nullable', 'numeric', 'min:0'],
-            'items.*.against_assembly' => ['nullable', 'string', 'max:100'],
-            'items.*.balance' => ['nullable', 'numeric'],
-            'items.*.rejected_qty' => ['nullable', 'numeric', 'min:0'],
-            'items.*.breakage_qty' => ['nullable', 'numeric', 'min:0'],
-            'items.*.breakage_rate' => ['nullable', 'numeric', 'min:0'],
-            'items.*.breakage_desc' => ['nullable', 'string', 'max:255'],
-            'items.*.repair_qty' => ['nullable', 'numeric', 'min:0'],
-            'items.*.repair_rate' => ['nullable', 'numeric', 'min:0'],
-            'items.*.repair_desc' => ['nullable', 'string', 'max:255'],
+            // Items table validation is disabled.
+            'items' => ['nullable', 'array'],
 
             // Transport & Gate Entry (All fields required)
             'transporter_id' => ['required', 'string', 'max:100'],
@@ -207,12 +185,6 @@ class StoreClientReceiveRequest extends FormRequest
             'truck_in_time.regex' => 'Please select a valid Truck IN Time.',
             'truck_out_time.regex' => 'Please select a valid Truck OUT Time.',
             'time_out_dispatch.regex' => 'Please select a valid Time Out Dispatch.',
-            'items.required' => 'The Line Items field is required.',
-            'items.min' => 'The Line Items field is required.',
-            'items.*.item_id.required' => 'The Item Code field is required.',
-            'items.*.quantity.required' => 'The Quantity field is required.',
-            'items.*.quantity.min' => 'The Quantity must be greater than zero.',
-            'items.*.rejected_qty.min' => 'The Rejected Quantity cannot be negative.',
             'distance_km.min' => 'The Distance (km) cannot be negative.',
             'cartage.min' => 'The Cartage cannot be negative.',
             'loading.min' => 'The Loading Charges cannot be negative.',
@@ -220,21 +192,5 @@ class StoreClientReceiveRequest extends FormRequest
             'misc_charges.min' => 'The Misc Charges cannot be negative.',
             'total_weight_manual.min' => 'The Manual Total Weight cannot be negative.',
         ];
-    }
-
-    /**
-     * Validate cross-field line-item invariants (e.g., rejected_qty <= quantity).
-     */
-    public function withValidator(Validator $validator): void
-    {
-        $validator->after(function (Validator $validator): void {
-            foreach ((array) $this->input('items', []) as $index => $row) {
-                $qty = (float) ($row['quantity'] ?? 0);
-                $rej = (float) ($row['rejected_qty'] ?? 0);
-                if ($rej > ($qty + 0.0001)) {
-                    $validator->errors()->add("items.{$index}.rejected_qty", 'Rejected quantity cannot exceed returned quantity.');
-                }
-            }
-        });
     }
 }

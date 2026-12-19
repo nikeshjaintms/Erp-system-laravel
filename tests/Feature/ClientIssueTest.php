@@ -243,7 +243,7 @@ class ClientIssueTest extends TestCase
             'client_id' => '',
         ]);
 
-        $response->assertSessionHasErrors(['issue_no', 'date', 'client_id', 'godown', 'items', 'vehicle_number', 'transporter_name', 'billing_code', 'client_ref_no', 'site_address', 'billing_address', 'transporter_id']);
+        $response->assertSessionHasErrors(['issue_no', 'date', 'client_id', 'godown', 'vehicle_number', 'transporter_name', 'billing_code', 'client_ref_no', 'site_address', 'billing_address', 'transporter_id']);
     }
 
     public function test_can_delete_client_issue_and_restock_inventory(): void

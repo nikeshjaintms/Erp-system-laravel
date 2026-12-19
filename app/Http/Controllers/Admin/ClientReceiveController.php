@@ -236,12 +236,15 @@ class ClientReceiveController extends Controller
             $totalRepairAmt = 0;
             $lineItemsData = [];
 
-            foreach ($validated['items'] as $row) {
+            foreach (($validated['items'] ?? []) as $row) {
                 if (empty($row['item_id']) || empty($row['quantity'])) {
                     continue;
                 }
 
-                $item = Item::findOrFail($row['item_id']);
+                $item = Item::find($row['item_id']);
+                if (! $item) {
+                    continue;
+                }
                 $qty = (float) $row['quantity'];
                 $itemWeight = (float) ($item->weight_per_unit ?? 0);
                 $lineTotalWeight = $qty * $itemWeight;
@@ -283,53 +286,6 @@ class ClientReceiveController extends Controller
                     'repair_amt' => $rAmt,
                     'repair_desc' => $row['repair_desc'] ?? null,
                 ];
-            }
-
-            if (empty($lineItemsData)) {
-                return back()->withInput()->withErrors(['items' => 'At least one valid line item is required.']);
-            }
-
-            // Guard against over-returning items when linked to an existing Issue Challan
-            if (! empty($validated['against_challan_no'])) {
-                $issuesSummary = $this->buildClientIssuesData($client);
-                $matchedIssue = collect($issuesSummary)->first(function (array $issueData) use ($validated): bool {
-                    return strcasecmp(trim($issueData['issue_no']), trim((string) $validated['against_challan_no'])) === 0;
-                });
-
-                if ($matchedIssue) {
-                    $pendingByItem = [];
-                    $issuedByItem = [];
-                    foreach ($matchedIssue['items'] as $issueItem) {
-                        $itemId = $issueItem['item_id'];
-                        $pendingByItem[$itemId] = ($pendingByItem[$itemId] ?? 0.0) + (float) $issueItem['pending_against_challan'];
-                        $issuedByItem[$itemId] = ($issuedByItem[$itemId] ?? 0.0) + (float) $issueItem['issued_qty'];
-                    }
-
-                    $requestedByItem = [];
-                    foreach ($lineItemsData as $line) {
-                        $requestedByItem[$line['item_id']] = ($requestedByItem[$line['item_id']] ?? 0.0) + $line['quantity'];
-                    }
-
-                    foreach ($requestedByItem as $itemId => $requestedQty) {
-                        if (! array_key_exists($itemId, $issuedByItem)) {
-                            continue;
-                        }
-
-                        $remainingQty = (float) ($pendingByItem[$itemId] ?? 0.0);
-                        $issuedQty = (float) ($issuedByItem[$itemId] ?? 0.0);
-
-                        if ($requestedQty > ($remainingQty + 0.0001)) {
-                            $itemName = collect($lineItemsData)->firstWhere('item_id', $itemId)['item_name'] ?? 'Item';
-                            DB::rollBack();
-
-                            return back()
-                                ->withInput()
-                                ->withErrors([
-                                    'items' => "Cannot receive {$requestedQty} of {$itemName} against Challan #{$matchedIssue['issue_no']}; only ".number_format($remainingQty, 2).' remaining out of '.number_format($issuedQty, 2).' issued.',
-                                ]);
-                        }
-                    }
-                }
             }
 
             $godownRecord = Godown::where('name', $validated['godown'])->first();
