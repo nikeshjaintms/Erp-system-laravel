@@ -107,7 +107,7 @@ class ClientManagementTest extends TestCase
         ]);
     }
 
-    public function test_client_phone_must_be_exactly_10_digits(): void
+    public function test_client_phone_format_is_not_validated(): void
     {
         $payloadShort = [
             'client_code' => 'CL-0002',
@@ -117,9 +117,8 @@ class ClientManagementTest extends TestCase
         ];
 
         $response = $this->actingAs($this->user)->post(route('admin.clients.store'), $payloadShort);
-        $response->assertSessionHasErrors([
-            'phone' => 'The Phone Number must be exactly 10 digits (e.g. 9876543210).',
-        ]);
+        $response->assertRedirect(route('admin.clients.index'));
+        $response->assertSessionHasNoErrors();
 
         $payloadAlpha = [
             'client_code' => 'CL-0003',
@@ -129,12 +128,11 @@ class ClientManagementTest extends TestCase
         ];
 
         $responseAlpha = $this->actingAs($this->user)->post(route('admin.clients.store'), $payloadAlpha);
-        $responseAlpha->assertSessionHasErrors([
-            'phone' => 'The Phone Number must be exactly 10 digits (e.g. 9876543210).',
-        ]);
+        $responseAlpha->assertRedirect(route('admin.clients.index'));
+        $responseAlpha->assertSessionHasNoErrors();
     }
 
-    public function test_client_email_must_be_valid_email_format(): void
+    public function test_client_email_format_is_not_validated(): void
     {
         $payload = [
             'client_code' => 'CL-0004',
@@ -144,9 +142,8 @@ class ClientManagementTest extends TestCase
         ];
 
         $response = $this->actingAs($this->user)->post(route('admin.clients.store'), $payload);
-        $response->assertSessionHasErrors([
-            'email' => 'Please provide a valid email address (e.g. client@company.com).',
-        ]);
+        $response->assertRedirect(route('admin.clients.index'));
+        $response->assertSessionHasNoErrors();
     }
 
     public function test_client_can_be_updated(): void
@@ -187,7 +184,7 @@ class ClientManagementTest extends TestCase
         ]);
     }
 
-    public function test_client_create_show_edit_pages_and_duplicate_email_validation(): void
+    public function test_client_create_show_edit_pages_and_duplicate_email_is_allowed(): void
     {
         $this->actingAs($this->user)->get(route('admin.clients.create'))
             ->assertOk()
@@ -214,7 +211,8 @@ class ClientManagementTest extends TestCase
             'email' => 'unique@client.com',
             'phone' => '9123456789',
         ]);
-        $dupResponse->assertSessionHasErrors(['email']);
+        $dupResponse->assertRedirect(route('admin.clients.index'));
+        $dupResponse->assertSessionHasNoErrors();
     }
 
     public function test_gst_format_validation_and_linked_client_delete_protection(): void

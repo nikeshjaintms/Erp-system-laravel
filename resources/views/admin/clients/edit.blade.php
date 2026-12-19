@@ -63,31 +63,28 @@
                             </div>
 
                             <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
-                                <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $client->email) }}">
+                                <label class="form-label small fw-semibold">Email Address</label>
+                                <input type="text" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $client->email) }}">
                                 @error('email')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-                                <div class="form-text text-muted">Enter a valid email address (e.g. contact@company.com).</div>
+                                <div class="form-text text-muted">Optional email address.</div>
                             </div>
 
                             <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold">Phone Number (10 Digits) <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold">Phone Number</label>
                                 <div class="input-group has-validation">
                                     <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
                                     <input type="tel" 
                                            name="phone" 
                                            id="clientPhone" 
-                                           maxlength="10" 
-                                           inputmode="numeric" 
-                                           oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" 
                                            class="form-control font-monospace border-start-0 @error('phone') is-invalid @enderror" 
                                            value="{{ old('phone', $client->phone) }}">
                                     @error('phone')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                                <div class="form-text text-muted">Enter exactly 10 digits without spaces or country code (+91).</div>
+                                <div class="form-text text-muted">Optional phone number.</div>
                             </div>
 
                             <div class="col-12 col-md-4">
