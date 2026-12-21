@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Billing - Hire Charges & Invoices')
 @section('page_title', 'Billing')
@@ -329,13 +329,13 @@
                     <span>Total Qty: </span><strong class="font-monospace fs-6" id="statTotalQuantity">0.00</strong>
                 </div>
                 <div class="badge bg-info-subtle text-info border border-info-subtle badge-pill-stat">
-                    <span>Days × Qty: </span><strong class="font-monospace fs-6" id="statTotalDaysQty">0.00</strong>
+                    <span>Days Ã— Qty: </span><strong class="font-monospace fs-6" id="statTotalDaysQty">0.00</strong>
                 </div>
                 <div class="badge bg-primary-subtle text-primary border border-primary-subtle badge-pill-stat">
-                    <span>Hire Charges: </span><strong class="font-monospace fs-6" id="statTotalHireAmt">₹0.00</strong>
+                    <span>Hire Charges: </span><strong class="font-monospace fs-6" id="statTotalHireAmt">â‚¹0.00</strong>
                 </div>
                 <div class="badge bg-warning-subtle text-dark border border-warning badge-pill-stat">
-                    <span>Net Amount: </span><strong class="font-monospace fs-6 text-dark" id="statNetAmt">₹0.00</strong>
+                    <span>Net Amount: </span><strong class="font-monospace fs-6 text-dark" id="statNetAmt">â‚¹0.00</strong>
                 </div>
             </div>
         </div>
@@ -375,13 +375,13 @@
                                     <th style="width: 115px;">GST SAC / Group</th>
                                     <th style="width: 125px;">From Date</th>
                                     <th style="width: 125px;">To Date</th>
-                                    <th style="width: 95px;" class="text-end">Closing Qty *</th>
-                                    <th style="width: 105px;" class="text-end">Number (Days × Qty)</th>
-                                    <th style="width: 95px;" class="text-end">Rate (₹) *</th>
-                                    <th style="width: 105px;" class="text-end">Base Amt (₹)</th>
-                                    <th style="width: 78px;" class="text-end">Dis %</th>
-                                    <th style="width: 95px;" class="text-end">Dis Amt</th>
-                                    <th style="width: 115px;" class="text-end">Total Amt (₹)</th>
+                                    <th style="min-width: 115px;" class="text-end">Closing Qty *</th>
+                                    <th style="min-width: 130px;" class="text-end">Number (Days Ã— Qty)</th>
+                                    <th style="min-width: 115px;" class="text-end">Rate (â‚¹) *</th>
+                                    <th style="min-width: 130px;" class="text-end">Base Amt (â‚¹)</th>
+                                    <th style="min-width: 95px;" class="text-end">Dis %</th>
+                                    <th style="min-width: 115px;" class="text-end">Dis Amt</th>
+                                    <th style="min-width: 135px;" class="text-end">Total Amt (â‚¹)</th>
                                     <th style="width: 44px;" class="text-center">Action</th>
                                 </tr>
                             </thead>
@@ -394,10 +394,10 @@
                                     <td class="text-end font-monospace text-primary fs-6" id="tfootTotalQty">0.00</td>
                                     <td class="text-end font-monospace" id="tfootTotalDaysQty">0.00</td>
                                     <td></td>
-                                    <td class="text-end font-monospace" id="tfootTotalBaseAmt">₹0.00</td>
+                                    <td class="text-end font-monospace" id="tfootTotalBaseAmt">â‚¹0.00</td>
                                     <td></td>
-                                    <td class="text-end font-monospace text-danger" id="tfootTotalDisAmt">₹0.00</td>
-                                    <td class="text-end font-monospace text-success fs-6" id="tfootTotalLineAmt">₹0.00</td>
+                                    <td class="text-end font-monospace text-danger" id="tfootTotalDisAmt">â‚¹0.00</td>
+                                    <td class="text-end font-monospace text-success fs-6" id="tfootTotalLineAmt">â‚¹0.00</td>
                                     <td></td>
                                 </tr>
                             </tfoot>
@@ -407,7 +407,7 @@
                     <!-- Live Closing Balance Qty Summary Bar (Matches E-Invoice Balance Qty Block) -->
                     <div class="px-3 py-2 bg-light border-top small" id="liveBalanceQtyBar" style="display: none;">
                         <strong class="text-dark"><i class="bi bi-boxes text-primary me-1"></i> Balance Qty:</strong>
-                        <span class="font-monospace text-muted" id="liveBalanceQtyText">—</span>
+                        <span class="font-monospace text-muted" id="liveBalanceQtyText">â€”</span>
                     </div>
                 </div>
 
@@ -420,7 +420,7 @@
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <div class="input-group input-group-sm" style="width: 140px;">
-                                <span class="input-group-text">₹</span>
+                                <span class="input-group-text">â‚¹</span>
                                 <input type="number" step="0.01" min="0" name="discount_amt" id="inputDiscountAmt" class="form-control text-end font-monospace" placeholder="0.00" value="0.00">
                             </div>
                             <span class="small text-muted fw-bold">OR</span>
@@ -431,7 +431,7 @@
                         </div>
                     </div>
                     <div class="font-monospace fw-bold text-dark fs-6">
-                        Hire Charges (Net): <span class="text-success" id="displayNetHireCharges">₹0.00</span>
+                        Hire Charges (Net): <span class="text-success" id="displayNetHireCharges">â‚¹0.00</span>
                         <input type="hidden" name="hire_charges_before_discount" id="inputHireChargesBeforeDis" value="0.00">
                         <input type="hidden" name="total_hire_amt" id="inputTotalHireAmt" value="0.00">
                     </div>
@@ -462,9 +462,9 @@
                         </div>
                         <div class="card-body p-4">
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold text-muted mb-1">Breakage Charges <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-1">Breakage Charges</label>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-light">₹</span>
+                                    <span class="input-group-text bg-light">â‚¹</span>
                                     <input type="number" step="0.01" min="0" name="breakage_charges" id="calcBreakage" class="form-control text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('breakage_charges', '0.00') }}">
                                     <div class="invalid-feedback">The Breakage Charges field is required.</div>
                                 </div>
@@ -472,9 +472,9 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold text-muted mb-1">Loss Charges <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-1">Loss Charges</label>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-light">₹</span>
+                                    <span class="input-group-text bg-light">â‚¹</span>
                                     <input type="number" step="0.01" min="0" name="loss_charges" id="calcLoss" class="form-control text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('loss_charges', '0.00') }}">
                                     <div class="invalid-feedback">The Loss Charges field is required.</div>
                                 </div>
@@ -482,9 +482,9 @@
                             </div>
 
                             <div class="mb-0">
-                                <label class="form-label small fw-semibold text-muted mb-1">Repair Charges <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-1">Repair Charges</label>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-light">₹</span>
+                                    <span class="input-group-text bg-light">â‚¹</span>
                                     <input type="number" step="0.01" min="0" name="repair_charges" id="calcRepair" class="form-control text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('repair_charges', '0.00') }}">
                                     <div class="invalid-feedback">The Repair Charges field is required.</div>
                                 </div>
@@ -502,9 +502,9 @@
                         </div>
                         <div class="card-body p-4">
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold text-muted mb-1">Cartage / Freight Charges <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-1">Cartage / Freight Charges</label>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-light">₹</span>
+                                    <span class="input-group-text bg-light">â‚¹</span>
                                     <input type="number" step="0.01" min="0" name="cartage" id="calcCartage" class="form-control text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('cartage', '0.00') }}">
                                     <div class="invalid-feedback">The Cartage / Freight Charges field is required.</div>
                                 </div>
@@ -512,9 +512,9 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold text-muted mb-1">Loading Charges <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-1">Loading Charges</label>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-light">₹</span>
+                                    <span class="input-group-text bg-light">â‚¹</span>
                                     <input type="number" step="0.01" min="0" name="loading" id="calcLoading" class="form-control text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('loading', '0.00') }}">
                                     <div class="invalid-feedback">The Loading Charges field is required.</div>
                                 </div>
@@ -522,9 +522,9 @@
                             </div>
 
                             <div class="mb-0">
-                                <label class="form-label small fw-semibold text-muted mb-1">Unloading Charges <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-1">Unloading Charges</label>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-light">₹</span>
+                                    <span class="input-group-text bg-light">â‚¹</span>
                                     <input type="number" step="0.01" min="0" name="unloading" id="calcUnloading" class="form-control text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('unloading', '0.00') }}">
                                     <div class="invalid-feedback">The Unloading Charges field is required.</div>
                                 </div>
@@ -543,12 +543,12 @@
                         <div class="card-body p-4">
                             <div class="row g-2 mb-2">
                                 <div class="col-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">LAFFA Charges <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">LAFFA Charges</label>
                                     <input type="number" step="0.01" min="0" name="laffa" id="calcLaffa" class="form-control form-control-sm text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('laffa', '0.00') }}">
                                     <div class="invalid-feedback">The LAFFA Charges field is required.</div>
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Miscellaneous <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Miscellaneous</label>
                                     <input type="number" step="0.01" min="0" name="miscellaneous" id="calcMisc" class="form-control form-control-sm text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('miscellaneous', '0.00') }}">
                                     <div class="invalid-feedback">The Miscellaneous field is required.</div>
                                 </div>
@@ -556,21 +556,21 @@
 
                             <div class="row g-2 mb-2">
                                 <div class="col-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Dismantling <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Dismantling</label>
                                     <input type="number" step="0.01" min="0" name="dismantling_charges" id="calcDismantling" class="form-control form-control-sm text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('dismantling_charges', '0.00') }}">
                                     <div class="invalid-feedback">The Dismantling field is required.</div>
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Painting <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Painting</label>
                                     <input type="number" step="0.01" min="0" name="painting_charges" id="calcPainting" class="form-control form-control-sm text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('painting_charges', '0.00') }}">
                                     <div class="invalid-feedback">The Painting field is required.</div>
                                 </div>
                             </div>
 
                             <div class="mt-3">
-                                <label class="form-label small fw-semibold text-muted mb-1">Green Tax <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-1">Green Tax</label>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-light">₹</span>
+                                    <span class="input-group-text bg-light">â‚¹</span>
                                     <input type="number" step="0.01" min="0" name="green_tax" id="calcGreenTax" class="form-control text-end font-monospace calc-charge-input" placeholder="0.00" value="{{ old('green_tax', '0.00') }}">
                                     <div class="invalid-feedback">The Green Tax field is required.</div>
                                 </div>
@@ -608,19 +608,19 @@
                         </div>
                         <div class="card-body p-4">
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold text-muted mb-1">Narration / Bill Remarks <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-1">Narration / Bill Remarks</label>
                                 <textarea name="narration" class="form-control" rows="2" placeholder="Enter remarks or payment terms...">{{ old('narration') }}</textarea>
                                 <div class="invalid-feedback">The Narration / Bill Remarks field is required.</div>
                             </div>
 
                             <div class="row g-3 mb-3">
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">IRN (Invoice Reference Number) <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">IRN (Invoice Reference Number)</label>
                                     <input type="text" name="irn" class="form-control font-monospace form-control-sm" placeholder="e-Invoice IRN string" value="{{ old('irn') }}">
                                     <div class="invalid-feedback">The IRN (Invoice Reference Number) field is required.</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Code away from Provision <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Code away from Provision</label>
                                     <input type="text" name="code_away_from_provision" class="form-control form-control-sm" placeholder="Provision code" value="{{ old('code_away_from_provision') }}">
                                     <div class="invalid-feedback">The Code away from Provision field is required.</div>
                                 </div>
@@ -628,19 +628,19 @@
 
                             <div class="row g-3 mb-3">
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Acknowledgment No (Ack No) <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Acknowledgment No (Ack No)</label>
                                     <input type="text" name="ack_no" class="form-control font-monospace form-control-sm" placeholder="Ack No" value="{{ old('ack_no') }}">
                                     <div class="invalid-feedback">The Acknowledgment No (Ack No) field is required.</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Acknowledgment Date <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Acknowledgment Date</label>
                                     <input type="date" name="ack_date" class="form-control font-monospace form-control-sm" value="{{ old('ack_date') }}">
                                     <div class="invalid-feedback">The Acknowledgment Date field is required.</div>
                                 </div>
                             </div>
 
                             <div class="mb-0">
-                                <label class="form-label small fw-semibold text-muted mb-1">New Bill against old cancelled reference <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-1">New Bill against old cancelled reference</label>
                                 <input type="text" name="new_bill_against_old_cancelled" class="form-control form-control-sm font-monospace" placeholder="Cancelled Bill #" value="{{ old('new_bill_against_old_cancelled') }}">
                                 <div class="invalid-feedback">The New Bill against old cancelled reference field is required.</div>
                             </div>
@@ -676,7 +676,7 @@
                                     <div class="text-muted small fw-semibold">TOTAL TAXABLE VALUE</div>
                                     <div class="small text-muted">(Hire Net + Additional Recovery Charges)</div>
                                 </div>
-                                <div class="fs-4 fw-bold font-monospace text-dark" id="displayTaxableAmt">₹0.00</div>
+                                <div class="fs-4 fw-bold font-monospace text-dark" id="displayTaxableAmt">â‚¹0.00</div>
                                 <input type="hidden" name="taxable_amt" id="calcTaxableAmt" value="0.00">
                             </div>
 
@@ -783,7 +783,7 @@
                                     <div class="text-dark small fw-bold text-uppercase">NET PAYABLE AMOUNT</div>
                                     <div class="small text-muted">Final Total Inclusive of All Charges &amp; Taxes</div>
                                 </div>
-                                <div class="fs-2 fw-bold font-monospace text-dark" id="displayFinalNetAmt">₹0.00</div>
+                                <div class="fs-2 fw-bold font-monospace text-dark" id="displayFinalNetAmt">â‚¹0.00</div>
                                 <input type="hidden" name="net_amt" id="inputNetAmt" value="0.00">
                             </div>
 
@@ -999,6 +999,17 @@
 
             const clientId = $(this).val();
             fetchClientWorkOrders(clientId, false);
+
+            if (clientId && $('#inputFromDate').val() && $('#inputToDate').val() && !window._skipAutoGenerateOnClientChange) {
+                $('#btnTopGenerateBill').trigger('click');
+            }
+        });
+
+        $('#inputFromDate, #inputToDate').on('change', function() {
+            const clientId = $('#clientSelect').val();
+            if (clientId && $('#inputFromDate').val() && $('#inputToDate').val()) {
+                $('#btnTopGenerateBill').trigger('click');
+            }
         });
 
         $(document).on('click', '.select-wo-item', function(e) {
@@ -1413,8 +1424,8 @@
 
                         const dmgTotal = parseFloat(rec.total_breakage_amt || 0) + parseFloat(rec.total_repair_amt || 0);
                         const dmgHtml = dmgTotal > 0
-                            ? `<span class="badge bg-danger-subtle text-danger font-monospace">₹${dmgTotal.toFixed(2)}</span>`
-                            : '<span class="text-muted small">₹0.00</span>';
+                            ? `<span class="badge bg-danger-subtle text-danger font-monospace">â‚¹${dmgTotal.toFixed(2)}</span>`
+                            : '<span class="text-muted small">â‚¹0.00</span>';
 
                         const tr = `
                             <tr>
@@ -1425,10 +1436,10 @@
                                 </td>
                                 <td class="font-monospace small">${escapeBillingHtml(rec.date)}</td>
                                 <td class="small">
-                                    <div class="font-monospace">${escapeBillingHtml(rec.against_challan_no || '—')}</div>
+                                    <div class="font-monospace">${escapeBillingHtml(rec.against_challan_no || 'â€”')}</div>
                                     ${rec.work_order_no ? `<div class="text-muted font-monospace" style="font-size: 0.72rem;">WO: ${escapeBillingHtml(rec.work_order_no)}</div>` : ''}
                                 </td>
-                                <td>${itemsHtml || '<span class="text-muted small">—</span>'}</td>
+                                <td>${itemsHtml || '<span class="text-muted small">â€”</span>'}</td>
                                 <td class="text-end font-monospace fw-bold text-success">${parseFloat(rec.total_quantity || 0).toFixed(2)}</td>
                                 <td class="text-end">${dmgHtml}</td>
                                 <td class="text-center">
@@ -1458,7 +1469,9 @@
 
         // Auto-load if navigated from Receive From Client with ?receive_id=...
         @if(isset($preselectedReceive) && $preselectedReceive)
+            window._skipAutoGenerateOnClientChange = true;
             $('#clientSelect').val('{{ $preselectedReceive->client_id }}').trigger('change');
+            window._skipAutoGenerateOnClientChange = false;
             loadBillFromReceiveVoucher({{ $preselectedReceive->id }});
         @endif
 
@@ -2147,14 +2160,14 @@
         // Update Table Footers
         $('#tfootTotalQty').text(totalQty.toFixed(2));
         $('#tfootTotalDaysQty').text(totalDaysQty.toFixed(2));
-        $('#tfootTotalBaseAmt').text('₹' + totalBaseAmt.toFixed(2));
-        $('#tfootTotalDisAmt').text('₹' + totalDisAmt.toFixed(2));
-        $('#tfootTotalLineAmt').text('₹' + totalLineAmt.toFixed(2));
+        $('#tfootTotalBaseAmt').text('â‚¹' + totalBaseAmt.toFixed(2));
+        $('#tfootTotalDisAmt').text('â‚¹' + totalDisAmt.toFixed(2));
+        $('#tfootTotalLineAmt').text('â‚¹' + totalLineAmt.toFixed(2));
 
         // Update Stat Badges
         $('#statTotalQuantity').text(totalQty.toFixed(2));
         $('#statTotalDaysQty').text(totalDaysQty.toFixed(2));
-        $('#statTotalHireAmt').text('₹' + totalLineAmt.toFixed(2));
+        $('#statTotalHireAmt').text('â‚¹' + totalLineAmt.toFixed(2));
 
         // Sub-bar / Overall discount handling
         $('#inputHireChargesBeforeDis').val(totalBaseAmt.toFixed(2));
@@ -2172,7 +2185,7 @@
             }
         }
         $('#inputTotalHireAmt').val(finalHireAmt.toFixed(2));
-        $('#displayNetHireCharges').text('₹' + finalHireAmt.toFixed(2));
+        $('#displayNetHireCharges').text('â‚¹' + finalHireAmt.toFixed(2));
 
         // Additional Charges
         let chargesTotal = 0;
@@ -2183,7 +2196,7 @@
         // Taxable Amount
         const taxableAmt = finalHireAmt + chargesTotal;
         $('#calcTaxableAmt').val(taxableAmt.toFixed(2));
-        $('#displayTaxableAmt').text('₹' + taxableAmt.toFixed(2));
+        $('#displayTaxableAmt').text('â‚¹' + taxableAmt.toFixed(2));
 
         // GST Taxes Calculation
         let cgstAmt = 0;
@@ -2237,7 +2250,7 @@
         }
 
         // Update Net Amount in display and hidden input
-        const formattedNet = '₹' + finalNet.toFixed(2);
+        const formattedNet = 'â‚¹' + finalNet.toFixed(2);
         $('#displayFinalNetAmt').text(formattedNet);
         $('#statNetAmt').text(formattedNet);
         $('#inputNetAmt').val(finalNet.toFixed(2));

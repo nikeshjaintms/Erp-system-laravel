@@ -189,73 +189,69 @@
 <body>
 
     <!-- Document Title -->
-    <div class="doc-title">MATERIAL RECEIVE CHALLAN</div>
+    <div class="doc-title">RECIEVE CHALLAN</div>
 
     <!-- Company Header -->
     <div class="company-header">
-        <div class="company-name">{{ $receive->godown ?: 'SUMIT SHUTTERING STORE(GJ)' }}</div>
+        <div class="company-name">{{ $receive->godown ?: 'SUMIT SHUTTERING STORE' }}</div>
         <div class="company-detail">Plot No-02, Anant Industrial Taluka Ankleshwar, Naugama</div>
         <div class="company-detail">DISTT: - Bharuch, GJ-393001</div>
         <div class="company-detail">GST NO:24ABAPG9040R1ZG Dt. (06.03.2024) STATE CODE 24 (GJ)</div>
         <div class="company-detail">HSN CODE 73084000 SAC CODE:997313</div>
-        <div class="company-detail">PH NO: 7065023600,9899272586</div>
+        <div class="company-detail">PH NO: 8855009748,9899272586</div>
     </div>
 
     <!-- Goods Slogan -->
-    <div class="goods-banner">MATERIAL RETURNED FROM HIRE</div>
+    <div class="goods-banner">GOODS FOR HIRE NOT FOR SALE</div>
 
     <!-- Receiver & Sender Box -->
     <table class="box-table">
         <tr>
             <!-- Left: Client Info -->
             <td class="box-col-left">
-                <div class="box-header">Received From Client</div>
+                <div class="box-header">Details Of Receiver</div>
                 <table class="inner-meta-table">
                     <tr>
                         <td class="label">Name</td>
-                        <td class="fw-bold uppercase">{{ $receive->client->name ?? 'N/A' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">Site Address</td>
-                        <td>{{ $receive->site_address ?: ($receive->client->site_address ?: '—') }}</td>
+                        <td class="fw-bold">{{ $receive->client->name ?? 'N/A' }}</td>
                     </tr>
                     <tr>
                         <td class="label">Billing Address</td>
                         <td>{{ $receive->billing_address ?: ($receive->client->permanent_address ?: '—') }}</td>
                     </tr>
                     <tr>
-                        <td class="label">GSTIN No</td>
+                        <td class="label">State Code</td>
+                        <td>{{ substr($receive->client->gst_number ?? '24', 0, 2) ?: '24' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">GSTIN NO</td>
                         <td class="fw-bold">{{ $receive->client->gst_number ?: '24ABKFS3673C1Z7' }}</td>
                     </tr>
                 </table>
             </td>
 
             <!-- Right: Voucher Details -->
-            <td class="box-col-right">
+            <td class="box-col-right" style="background-color: #d1d5db;">
                 <div class="box-header" style="border-bottom: 1px solid #000;">
                     <table style="width: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="font-weight: bold; padding: 0;">Receive No.</td>
-                            <td style="font-weight: bold; text-align: right; padding: 0;">{{ $receive->receive_no }}</td>
+                            <td style="font-weight: bold; padding: 0;">Receipt No. &nbsp;&nbsp; {{ $receive->receive_no }}</td>
+                            <td style="font-weight: bold; text-align: right; padding: 0;">Date &nbsp;&nbsp; {{ $receive->date->format('d-m-Y') }}</td>
                         </tr>
                     </table>
                 </div>
                 <table class="inner-meta-table">
                     <tr>
-                        <td class="label">Date</td>
-                        <td>{{ $receive->date->format('d-M-Y') }}</td>
+                        <td class="label">Site Address</td>
+                        <td>{{ $receive->site_address ?: ($receive->client->site_address ?: '—') }}</td>
                     </tr>
                     <tr>
-                        <td class="label">Client Ref #</td>
-                        <td>{{ $receive->client_ref_no ?: '—' }}</td>
+                        <td class="label">State Code</td>
+                        <td>{{ substr($receive->client->gst_number ?? '24', 0, 2) ?: '24' }}</td>
                     </tr>
                     <tr>
-                        <td class="label">Billing Code</td>
-                        <td>{{ $receive->billing_code ?: '—' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">Receiving Godown</td>
-                        <td class="fw-bold">{{ $receive->godown }}</td>
+                        <td class="label">GSTIN</td>
+                        <td class="fw-bold">{{ $receive->client->gst_number ?: '24ABKFS3673C1Z7' }}</td>
                     </tr>
                 </table>
             </td>
@@ -266,39 +262,31 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width: 40px;" class="text-center">SNo.</th>
-                <th>Item Description</th>
-                <th style="width: 75px;" class="text-center">Returned</th>
-                <th style="width: 75px;" class="text-center">Rejected</th>
-                <th style="width: 75px;" class="text-center">Accepted</th>
-                <th style="width: 85px;" class="text-right">Breakage/Rep</th>
+                <th style="width: 45px;" class="text-center">SNo.</th>
+                <th class="text-center">LEASING SERVICES</th>
+                <th style="width: 90px;" class="text-right">Qty</th>
             </tr>
         </thead>
         <tbody>
             @foreach($receive->items as $index => $item)
-                @php
-                    $accepted = max(0, (float) $item->quantity - (float) $item->rejected_qty);
-                    $charge = (float) $item->breakage_amt + (float) $item->repair_amt;
-                @endphp
                 <tr>
                     <td class="text-center">{{ $index + 1 }}</td>
-                    <td class="fw-bold uppercase">{{ $item->item_name }} ({{ $item->item_code }})</td>
-                    <td class="text-center fw-bold">{{ (float) $item->quantity == (int) $item->quantity ? (int) $item->quantity : number_format((float) $item->quantity, 2) }}</td>
-                    <td class="text-center">{{ (float) $item->rejected_qty > 0 ? ((float) $item->rejected_qty == (int) $item->rejected_qty ? (int) $item->rejected_qty : number_format((float) $item->rejected_qty, 2)) : '0' }}</td>
-                    <td class="text-center fw-bold">{{ $accepted == (int) $accepted ? (int) $accepted : number_format($accepted, 2) }}</td>
-                    <td class="text-right">{{ $charge > 0 ? '₹' . number_format($charge, 2) : '—' }}</td>
+                    <td class="uppercase">{{ $item->item_name }}</td>
+                    <td class="text-right">{{ (float) $item->quantity == (int) $item->quantity ? (int) $item->quantity : number_format((float) $item->quantity, 2) }}</td>
                 </tr>
             @endforeach
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="2" class="text-left">
-                    Total Qty : <span style="margin-left: 15px;">{{ $totalQtyInWords }}</span>
+                <td colspan="2">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="padding: 0; border: none;">Total Qty : &nbsp;&nbsp; {{ $totalQtyInWords }}</td>
+                            <td style="padding: 0; border: none; text-align: right;">Total</td>
+                        </tr>
+                    </table>
                 </td>
-                <td class="text-center">{{ (float) $receive->total_quantity == (int) $receive->total_quantity ? (int) $receive->total_quantity : number_format((float) $receive->total_quantity, 2) }}</td>
-                <td class="text-center">{{ number_format((float) $receive->total_rejected_qty, 2) }}</td>
-                <td class="text-center">{{ number_format(max(0, (float) $receive->total_quantity - (float) $receive->total_rejected_qty), 2) }}</td>
-                <td class="text-right">₹{{ number_format((float) ($receive->total_breakage_amt + $receive->total_repair_amt), 2) }}</td>
+                <td class="text-right">{{ (float) $receive->total_quantity == (int) $receive->total_quantity ? (int) $receive->total_quantity : number_format((float) $receive->total_quantity, 2) }}</td>
             </tr>
         </tfoot>
     </table>

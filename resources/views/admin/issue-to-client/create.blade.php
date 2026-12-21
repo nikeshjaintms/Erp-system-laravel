@@ -167,19 +167,19 @@
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label class="form-label small fw-semibold text-muted mb-1">Billing Code <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Billing Code</label>
                             <input type="text" name="billing_code" class="form-control @error('billing_code') is-invalid @enderror" placeholder="Select or Enter Billing Code" value="{{ old('billing_code') }}">
-                            <div class="invalid-feedback">@error('billing_code') {{ $message }} @else The Billing Code field is required. @enderror</div>
+                            <div class="invalid-feedback">@error('billing_code') {{ $message }} @enderror</div>
                         </div>
 
                         <div class="col-12 col-md-6">
-                            <label class="form-label small fw-semibold text-muted mb-1">Client Ref No <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Client Ref No</label>
                             <input type="text" name="client_ref_no" class="form-control @error('client_ref_no') is-invalid @enderror" placeholder="Client Ref / Gate Pass #" value="{{ old('client_ref_no') }}">
-                            <div class="invalid-feedback">@error('client_ref_no') {{ $message }} @else The Client Ref No field is required. @enderror</div>
+                            <div class="invalid-feedback">@error('client_ref_no') {{ $message }} @enderror</div>
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label small fw-semibold text-muted mb-1">Dispatch Godown <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Dispatch Godown</label>
                             <select name="godown" id="godownSelect" class="form-select @error('godown') is-invalid @enderror">
                                 @foreach($godowns as $godown)
                                     <option value="{{ $godown->name }}" {{ old('godown', 'SUMIT SHUTTERING STORE(GJ)') == $godown->name ? 'selected' : '' }}>
@@ -187,7 +187,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <div class="invalid-feedback">@error('godown') {{ $message }} @else The Dispatch Godown field is required. @enderror</div>
+                            <div class="invalid-feedback">@error('godown') {{ $message }} @enderror</div>
                         </div>
                     </div>
                 </div>
@@ -258,7 +258,7 @@
                     <input type="hidden" name="total_weight_manual" id="inputTotalWeightManual" value="0">
                 </div>
                 <div class="badge bg-info-subtle text-info border border-info-subtle badge-pill-stat">
-                    <span>Net Amount: </span><strong class="font-monospace fs-6" id="statNetAmount">₹0.00</strong>
+                    <span>Net Amount: </span><strong class="font-monospace fs-6" id="statNetAmount">â‚¹0.00</strong>
                 </div>
                 <div class="d-flex align-items-center gap-2 ms-2">
                     <button type="button" class="btn btn-sm btn-outline-success px-3 py-1 rounded-pill small fw-semibold shadow-sm" id="btnPendingWorkOrder" title="Pending Work Orders">
@@ -311,7 +311,7 @@
                                         </button>
                                     </th>
                                     <th style="width: 110px;" class="text-end">Quantity *</th>
-                                    <th style="width: 100px;" class="text-end">Rate (₹)</th>
+                                    <th style="width: 100px;" class="text-end">Rate (â‚¹)</th>
                                     <th style="width: 100px;" class="text-end">Balance</th>
                                     <th style="width: 110px;" class="text-end">Item Wt (kg)</th>
                                     <th style="width: 120px;" class="text-end">Total Wt (kg)</th>
@@ -354,45 +354,45 @@
                 <div class="card-body p-4">
                     <div class="row g-3">
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">Transporter Id <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Transporter Id</label>
                             <input type="text" name="transporter_id" id="transporterIdInput" class="form-control form-control-sm @error('transporter_id') is-invalid @enderror" placeholder="e.g. TRANS-001" value="{{ old('transporter_id') }}">
                             <div class="invalid-feedback">@error('transporter_id') {{ $message }} @else The Transporter ID field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-5">
-                            <label class="form-label small fw-semibold text-muted mb-1">Transporter Name <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Transporter Name</label>
                             <input type="text" name="transporter_name" id="transporterNameInput" class="form-control form-control-sm @error('transporter_name') is-invalid @enderror" placeholder="Enter Transporter Name" value="{{ old('transporter_name') }}">
                             <div class="invalid-feedback">@error('transporter_name') {{ $message }} @else The Transporter Name field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label small fw-semibold text-muted mb-1">Transporter GST No <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Transporter GST No</label>
                             <input type="text" name="transporter_gst_no" id="transporterGstInput" class="form-control form-control-sm font-monospace @error('transporter_gst_no') is-invalid @enderror" placeholder="e.g. 24AABCN1234F1Z5" value="{{ old('transporter_gst_no') }}">
                             <div class="invalid-feedback">@error('transporter_gst_no') {{ $message }} @else The Transporter GST No field is required. @enderror</div>
                         </div>
 
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">E-Way Bill No <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">E-Way Bill No</label>
                             <input type="text" name="eway_bill_no" class="form-control form-control-sm font-monospace @error('eway_bill_no') is-invalid @enderror" placeholder="e.g. EWB-9918273645" value="{{ old('eway_bill_no') }}">
                             <div class="invalid-feedback">@error('eway_bill_no') {{ $message }} @else The E-Way Bill No field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">Eway Billing Date <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Eway Billing Date</label>
                             <input type="date" name="eway_billing_date" class="form-control form-control-sm @error('eway_billing_date') is-invalid @enderror" value="{{ old('eway_billing_date', date('Y-m-d')) }}">
                             <div class="invalid-feedback">@error('eway_billing_date') {{ $message }} @else The Eway Billing Date field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Sending State <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Sending State</label>
                             <select name="sending_state" class="form-select form-select-sm @error('sending_state') is-invalid @enderror">
                                 @include('layouts.partials.indian-states-options', ['selected' => old('sending_state')])
                             </select>
                             <div class="invalid-feedback">@error('sending_state') {{ $message }} @else The Sending State field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Distance (km) <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Distance (km)</label>
                             <input type="text" inputmode="decimal" name="distance_km" class="form-control form-control-sm font-monospace erp-decimal-only @error('distance_km') is-invalid @enderror" placeholder="0.0" value="{{ old('distance_km') }}">
                             <div class="invalid-feedback">@error('distance_km') {{ $message }} @else The Distance (km) field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Root Permit No <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Root Permit No</label>
                             <input type="text" name="root_permit_no" class="form-control form-control-sm @error('root_permit_no') is-invalid @enderror" placeholder="e.g. RP-GJ-771" value="{{ old('root_permit_no') }}">
                             <div class="invalid-feedback">@error('root_permit_no') {{ $message }} @else The Root Permit No field is required. @enderror</div>
                         </div>
@@ -408,43 +408,43 @@
                 <div class="card-body p-4">
                     <div class="row g-3">
                         <div class="col-12 col-md-4">
-                            <label class="form-label small fw-semibold text-muted mb-1">Vehicle Number <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Vehicle Number</label>
                             <input type="text" name="vehicle_number" class="form-control form-control-sm font-monospace fw-bold @error('vehicle_number') is-invalid @enderror" placeholder="e.g. GJ-01-AB-1234" value="{{ old('vehicle_number') }}">
                             <div class="invalid-feedback">@error('vehicle_number') {{ $message }} @else The Vehicle Number field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label small fw-semibold text-muted mb-1">Gate Entry No <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Gate Entry No</label>
                             <input type="text" name="gate_entry_no" class="form-control form-control-sm @error('gate_entry_no') is-invalid @enderror" placeholder="e.g. GE-2026-001" value="{{ old('gate_entry_no') }}">
                             <div class="invalid-feedback">@error('gate_entry_no') {{ $message }} @else The Gate Entry No field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label small fw-semibold text-muted mb-1">Total Weight(KG) <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Total Weight(KG)</label>
                             <input type="text" inputmode="decimal" name="total_weight_kg" id="inputTotalWeightKg" class="form-control form-control-sm font-monospace erp-decimal-only @error('total_weight_kg') is-invalid @enderror" placeholder="0.00" value="{{ old('total_weight_kg') }}">
                             <div class="invalid-feedback">@error('total_weight_kg') {{ $message }} @else The Total Weight (kg) field is required. @enderror</div>
                         </div>
 
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">Truck In Time <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Truck In Time</label>
                             @include('layouts.partials.time-picker-input', ['name' => 'truck_in_time', 'id' => 'truckInTimeInput'])
                             <div class="invalid-feedback">@error('truck_in_time') {{ $message }} @else The Truck IN Time field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">Truck Out Time <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Truck Out Time</label>
                             @include('layouts.partials.time-picker-input', ['name' => 'truck_out_time', 'id' => 'truckOutTimeInput'])
                             <div class="invalid-feedback">@error('truck_out_time') {{ $message }} @else The Truck OUT Time field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">Time Out Dispatch <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Time Out Dispatch</label>
                             @include('layouts.partials.time-picker-input', ['name' => 'time_out_dispatch', 'id' => 'timeOutDispatchInput'])
                             <div class="invalid-feedback">@error('time_out_dispatch') {{ $message }} @else The Time Out Dispatch field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">Toll Kanta Name <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Toll Kanta Name</label>
                             <input type="text" name="toll_kanta_name" class="form-control form-control-sm @error('toll_kanta_name') is-invalid @enderror" placeholder="e.g. National Dharam Kanta" value="{{ old('toll_kanta_name') }}">
                             <div class="invalid-feedback">@error('toll_kanta_name') {{ $message }} @else The Toll Kanta Name field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">Toll Receipt No <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Toll Receipt No</label>
                             <input type="text" name="toll_receipt_no" class="form-control form-control-sm @error('toll_receipt_no') is-invalid @enderror" placeholder="e.g. TR-8819" value="{{ old('toll_receipt_no') }}">
                             <div class="invalid-feedback">@error('toll_receipt_no') {{ $message }} @else The Toll Receipt No field is required. @enderror</div>
                         </div>
@@ -462,27 +462,27 @@
                         <div class="card-body p-4">
                             <div class="row g-3">
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Driver Name <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Driver Name</label>
                                     <input type="text" name="driver_name" class="form-control form-control-sm @error('driver_name') is-invalid @enderror" placeholder="Driver Full Name" value="{{ old('driver_name') }}">
                                     <div class="invalid-feedback">@error('driver_name') {{ $message }} @else The Driver Name field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Driver Mobile No <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Driver Mobile No</label>
                                     <input type="text" inputmode="numeric" maxlength="10" name="driver_mobile_no" class="form-control form-control-sm font-monospace erp-integer-only @error('driver_mobile_no') is-invalid @enderror" placeholder="10 Digit Mobile" value="{{ old('driver_mobile_no') }}">
                                     <div class="invalid-feedback">@error('driver_mobile_no') {{ $message }} @else The Driver Mobile No field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Driver Aadhaar No <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Driver Aadhaar No</label>
                                     <input type="text" inputmode="numeric" maxlength="12" name="driver_aadhaar_no" class="form-control form-control-sm font-monospace erp-integer-only @error('driver_aadhaar_no') is-invalid @enderror" placeholder="12 Digit Aadhaar" value="{{ old('driver_aadhaar_no') }}">
                                     <div class="invalid-feedback">@error('driver_aadhaar_no') {{ $message }} @else The Driver Aadhaar No field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Driver License <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Driver License</label>
                                     <input type="text" name="driver_license" class="form-control form-control-sm font-monospace @error('driver_license') is-invalid @enderror" placeholder="e.g. GJ01-2019-001234" value="{{ old('driver_license') }}">
                                     <div class="invalid-feedback">@error('driver_license') {{ $message }} @else The Driver License No field is required. @enderror</div>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Driver Address <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Driver Address</label>
                                     <input type="text" name="driver_address" class="form-control form-control-sm @error('driver_address') is-invalid @enderror" placeholder="Driver Residential Address" value="{{ old('driver_address') }}">
                                     <div class="invalid-feedback">@error('driver_address') {{ $message }} @else The Driver Address field is required. @enderror</div>
                                 </div>
@@ -499,32 +499,32 @@
                         <div class="card-body p-4">
                             <div class="row g-3">
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">GR No <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">GR No</label>
                                     <input type="text" name="gr_no" class="form-control form-control-sm @error('gr_no') is-invalid @enderror" placeholder="e.g. GR-9901" value="{{ old('gr_no') }}">
                                     <div class="invalid-feedback">@error('gr_no') {{ $message }} @else The GR No field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">GR Date <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">GR Date</label>
                                     <input type="date" name="gr_date" class="form-control form-control-sm @error('gr_date') is-invalid @enderror" value="{{ old('gr_date', date('Y-m-d')) }}">
                                     <div class="invalid-feedback">@error('gr_date') {{ $message }} @else The GR Date field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">GR To <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">GR To</label>
                                     <input type="text" name="gr_to" class="form-control form-control-sm @error('gr_to') is-invalid @enderror" placeholder="e.g. Site Destination" value="{{ old('gr_to') }}">
                                     <div class="invalid-feedback">@error('gr_to') {{ $message }} @else The GR To Destination field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">MT <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">MT</label>
                                     <input type="text" name="mt" class="form-control form-control-sm @error('mt') is-invalid @enderror" placeholder="e.g. 16 MT" value="{{ old('mt') }}">
                                     <div class="invalid-feedback">@error('mt') {{ $message }} @else The MT Specification field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Valid Upto <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Valid Upto</label>
                                     <input type="date" name="valid_upto" class="form-control form-control-sm @error('valid_upto') is-invalid @enderror" value="{{ old('valid_upto', date('Y-m-d', strtotime('+30 days'))) }}">
                                     <div class="invalid-feedback">@error('valid_upto') {{ $message }} @else The Validity Date field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Mode Of Transport <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Mode Of Transport</label>
                                     <select name="mode_of_transport" class="form-select form-select-sm @error('mode_of_transport') is-invalid @enderror">
                                         <option value="By Road" {{ old('mode_of_transport', 'By Road') == 'By Road' ? 'selected' : '' }}>By Road</option>
                                         <option value="By Train" {{ old('mode_of_transport') == 'By Train' ? 'selected' : '' }}>By Train</option>
@@ -534,7 +534,7 @@
                                 </div>
                                 <div class="col-12 col-md-6">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <label class="form-label small fw-semibold text-muted mb-0">Work Order No <span class="text-danger">*</span></label>
+                                        <label class="form-label small fw-semibold text-muted mb-0">Work Order No</label>
                                         <span id="woStatusBadge" class="badge bg-light text-muted border" style="display: none; font-size: 0.7rem;"></span>
                                     </div>
                                     <div class="input-group input-group-sm">
@@ -546,7 +546,7 @@
                                                placeholder="Auto-fetched or type manual WO#" 
                                                value="{{ old('work_order_no') }}" 
                                                autocomplete="off"
-                                               required>
+>
                                         <button class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" 
                                                 type="button" 
                                                 data-bs-toggle="dropdown" 
@@ -568,7 +568,7 @@
                                     <div class="invalid-feedback">@error('work_order_no') {{ $message }} @else The Work Order No field is required. @enderror</div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <label class="form-label small fw-semibold text-muted mb-1">Use Print Setting <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted mb-1">Use Print Setting</label>
                                     <select name="use_print_setting" class="form-select form-select-sm @error('use_print_setting') is-invalid @enderror">
                                         <option value="Challan" {{ old('use_print_setting', 'Challan') == 'Challan' ? 'selected' : '' }}>Challan</option>
                                         <option value="Invoice" {{ old('use_print_setting') == 'Invoice' ? 'selected' : '' }}>Invoice</option>
@@ -589,64 +589,64 @@
                 <div class="card-body p-4">
                     <div class="row g-3">
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Cartage <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Cartage</label>
                             <input type="text" inputmode="decimal" name="cartage" class="form-control form-control-sm font-monospace erp-decimal-only @error('cartage') is-invalid @enderror" placeholder="0.00" value="{{ old('cartage') }}">
                             <div class="invalid-feedback">@error('cartage') {{ $message }} @else The Cartage field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Cartage Rate / Ton <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Cartage Rate / Ton</label>
                             <input type="text" inputmode="decimal" name="cartage_rate_per_ton" class="form-control form-control-sm font-monospace erp-decimal-only @error('cartage_rate_per_ton') is-invalid @enderror" placeholder="0.00" value="{{ old('cartage_rate_per_ton') }}">
                             <div class="invalid-feedback">@error('cartage_rate_per_ton') {{ $message }} @else The Cartage Rate / Ton field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Loading <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Loading</label>
                             <input type="text" inputmode="decimal" name="loading" class="form-control form-control-sm font-monospace erp-decimal-only @error('loading') is-invalid @enderror" placeholder="0.00" value="{{ old('loading') }}">
                             <div class="invalid-feedback">@error('loading') {{ $message }} @else The Loading Charge field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Unloading <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Unloading</label>
                             <input type="text" inputmode="decimal" name="unloading" class="form-control form-control-sm font-monospace erp-decimal-only @error('unloading') is-invalid @enderror" placeholder="0.00" value="{{ old('unloading') }}">
                             <div class="invalid-feedback">@error('unloading') {{ $message }} @else The Unloading Charge field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">LAFFA Charges <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">LAFFA Charges</label>
                             <input type="text" inputmode="decimal" name="laffa_charges" class="form-control form-control-sm font-monospace erp-decimal-only @error('laffa_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('laffa_charges') }}">
                             <div class="invalid-feedback">@error('laffa_charges') {{ $message }} @else The LAFFA Charges field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Misc Charges <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Misc Charges</label>
                             <input type="text" inputmode="decimal" name="misc_charges" class="form-control form-control-sm font-monospace erp-decimal-only @error('misc_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('misc_charges') }}">
                             <div class="invalid-feedback">@error('misc_charges') {{ $message }} @else The Misc Charges field is required. @enderror</div>
                         </div>
 
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Green Tax <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Green Tax</label>
                             <input type="text" inputmode="decimal" name="green_tax" class="form-control form-control-sm font-monospace erp-decimal-only @error('green_tax') is-invalid @enderror" placeholder="0.00" value="{{ old('green_tax') }}">
                             <div class="invalid-feedback">@error('green_tax') {{ $message }} @else The Green Tax field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Painting Charges <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Painting Charges</label>
                             <input type="text" inputmode="decimal" name="painting_charges" class="form-control form-control-sm font-monospace erp-decimal-only @error('painting_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('painting_charges') }}">
                             <div class="invalid-feedback">@error('painting_charges') {{ $message }} @else The Painting Charges field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-2">
-                            <label class="form-label small fw-semibold text-muted mb-1">Dismantling Charges <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Dismantling Charges</label>
                             <input type="text" inputmode="decimal" name="dismantling_charges" class="form-control form-control-sm font-monospace erp-decimal-only @error('dismantling_charges') is-invalid @enderror" placeholder="0.00" value="{{ old('dismantling_charges') }}">
                             <div class="invalid-feedback">@error('dismantling_charges') {{ $message }} @else The Dismantling Charges field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">Approx Value Of Goods <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Approx Value Of Goods</label>
                             <input type="text" inputmode="decimal" name="approx_value_of_goods" class="form-control form-control-sm font-monospace erp-decimal-only @error('approx_value_of_goods') is-invalid @enderror" placeholder="0.00" value="{{ old('approx_value_of_goods') }}">
                             <div class="invalid-feedback">@error('approx_value_of_goods') {{ $message }} @else The Approx Value of Goods field is required. @enderror</div>
                         </div>
                         <div class="col-12 col-md-3">
-                            <label class="form-label small fw-semibold text-muted mb-1">Approx Tax Value <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold text-muted mb-1">Approx Tax Value</label>
                             <input type="text" inputmode="decimal" name="approx_tax_value" class="form-control form-control-sm font-monospace erp-decimal-only @error('approx_tax_value') is-invalid @enderror" placeholder="0.00" value="{{ old('approx_tax_value') }}">
                             <div class="invalid-feedback">@error('approx_tax_value') {{ $message }} @else The Approx Tax Value field is required. @enderror</div>
                         </div>
                         <div class="col-12">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
-                                <label class="form-label small fw-semibold text-muted mb-0">Remarks / Dispatch Instructions (Load Information) <span class="text-danger">*</span></label>
+                                <label class="form-label small fw-semibold text-muted mb-0">Remarks / Dispatch Instructions (Load Information)</label>
                                 <button type="button" class="btn btn-outline-primary btn-xs py-0 px-2 rounded-pill" id="btnAutoFillLoadInfo" style="font-size: 0.72rem;">
                                     <i class="bi bi-box-seam me-1"></i> Auto-fill Load Info
                                 </button>
@@ -677,7 +677,7 @@
                             <div class="p-4 rounded-3 border bg-light shadow-sm h-100">
                                 <h6 class="fw-bold mb-3 text-dark border-bottom pb-2">Taxable Base Amount</h6>
                                 <div class="mb-3">
-                                    <label class="form-label small fw-semibold text-muted">Approx Taxable Amt (₹) <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-semibold text-muted">Approx Taxable Amt (â‚¹) <span class="text-danger">*</span></label>
                                     <input type="text" inputmode="decimal" name="approx_taxable_amt" id="taxTaxableAmt" class="form-control form-control-lg font-monospace fw-bold text-end erp-decimal-only" placeholder="0.00" value="{{ old('approx_taxable_amt') }}">
                                     <div class="invalid-feedback">@error('approx_taxable_amt') {{ $message }} @else The Approx Taxable Amount field is required. @enderror</div>
                                 </div>
@@ -698,7 +698,7 @@
                                 <div class="mb-3 gst-rate-group" id="wrapperCGST" role="button" title="Click to activate CGST & SGST">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <label class="form-label small fw-semibold text-muted mb-0" for="taxCGSTRate">
-                                            CGST Rate (%) &amp; Amount (₹)
+                                            CGST Rate (%) &amp; Amount (â‚¹)
                                         </label>
                                         <span class="badge bg-success-subtle text-success border border-success-subtle small gst-status-indicator" id="indCGST">Active</span>
                                     </div>
@@ -714,7 +714,7 @@
                                 <div class="mb-3 gst-rate-group" id="wrapperSGST" role="button" title="Click to activate CGST & SGST">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <label class="form-label small fw-semibold text-muted mb-0" for="taxSGSTRate">
-                                            SGST Rate (%) &amp; Amount (₹)
+                                            SGST Rate (%) &amp; Amount (â‚¹)
                                         </label>
                                         <span class="badge bg-success-subtle text-success border border-success-subtle small gst-status-indicator" id="indSGST">Active</span>
                                     </div>
@@ -730,7 +730,7 @@
                                 <div class="mb-0 gst-rate-group" id="wrapperIGST" role="button" title="Click to activate IGST">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <label class="form-label small fw-semibold text-muted mb-0" for="taxIGSTRate">
-                                            IGST Rate (%) &amp; Amount (₹)
+                                            IGST Rate (%) &amp; Amount (â‚¹)
                                         </label>
                                         <span class="badge bg-secondary-subtle text-secondary border small gst-status-indicator" id="indIGST">Disabled</span>
                                     </div>
@@ -752,7 +752,7 @@
                                 <div>
                                     <h6 class="fw-bold mb-3 text-dark border-bottom pb-2">Net Challan Amount</h6>
                                     <div class="mb-3">
-                                        <label class="form-label small fw-semibold text-muted mb-1">Net Total (₹) <span class="text-danger">*</span></label>
+                                        <label class="form-label small fw-semibold text-muted mb-1">Net Total (â‚¹) <span class="text-danger">*</span></label>
                                         <input type="number" step="0.01" min="0" name="net_amount" id="taxNetTotal" class="form-control form-control-lg font-monospace fw-bold text-end text-primary" placeholder="0.00" value="{{ old('net_amount') }}">
                                         <div class="invalid-feedback">@error('net_amount') {{ $message }} @else The Net Amount field is required. @enderror</div>
                                     </div>
@@ -760,15 +760,15 @@
                                 <div class="p-3 bg-white rounded-3 border small text-muted">
                                     <div class="d-flex justify-content-between mb-1">
                                         <span>Taxable Amt:</span>
-                                        <strong class="font-monospace text-dark" id="summaryTaxable">₹0.00</strong>
+                                        <strong class="font-monospace text-dark" id="summaryTaxable">â‚¹0.00</strong>
                                     </div>
                                     <div class="d-flex justify-content-between mb-1">
                                         <span>Total Tax:</span>
-                                        <strong class="font-monospace text-dark" id="summaryTotalTax">₹0.00</strong>
+                                        <strong class="font-monospace text-dark" id="summaryTotalTax">â‚¹0.00</strong>
                                     </div>
                                     <div class="d-flex justify-content-between border-top pt-1 fw-bold text-dark">
                                         <span>Final Net:</span>
-                                        <strong class="font-monospace text-primary" id="summaryFinalNet">₹0.00</strong>
+                                        <strong class="font-monospace text-primary" id="summaryFinalNet">â‚¹0.00</strong>
                                     </div>
                                 </div>
                             </div>
@@ -1101,7 +1101,7 @@
                                         <span class="badge bg-success-subtle text-success border border-success-subtle ms-2">Pending</span>
                                     </td>
                                     <td class="py-2 small">
-                                        <div class="font-monospace">${escapeHtml(wo.date || '—')}</div>
+                                        <div class="font-monospace">${escapeHtml(wo.date || 'â€”')}</div>
                                         <div class="text-muted text-truncate" style="max-width: 170px;">${escapeHtml(wo.godown || '')}</div>
                                     </td>
                                     <td class="py-2">${itemsPreview || '<span class="text-muted small">No items</span>'}</td>
@@ -1518,14 +1518,14 @@
                 `Items Loaded: ${itemsSummary}`,
                 `Total Loaded Qty: ${totalQty.toFixed(2)}`,
                 `Loaded Weight: ${weightKg.toFixed(2)} kg`,
-                loadingCharge > 0 ? `Loading Charge: ₹${loadingCharge.toFixed(2)}` : '',
+                loadingCharge > 0 ? `Loading Charge: â‚¹${loadingCharge.toFixed(2)}` : '',
             ].filter(Boolean).join(' | ');
 
             const transportMeta = [
                 vehicle ? `Vehicle: ${vehicle}` : '',
                 driver ? `Driver: ${driver}` : '',
                 gateEntry ? `Gate Entry: ${gateEntry}` : '',
-                (inTime || outTime) ? `Time: ${inTime || '—'} - ${outTime || '—'}` : '',
+                (inTime || outTime) ? `Time: ${inTime || 'â€”'} - ${outTime || 'â€”'}` : '',
             ].filter(Boolean).join(' | ');
 
             return [
@@ -2087,12 +2087,12 @@
         const netTotal = taxable + totalTax;
 
         $('#taxNetTotal').val(netTotal.toFixed(2));
-        $('#statNetAmount').text('₹' + netTotal.toFixed(2));
+        $('#statNetAmount').text('â‚¹' + netTotal.toFixed(2));
 
         // Update summary box
-        $('#summaryTaxable').text('₹' + taxable.toFixed(2));
-        $('#summaryTotalTax').text('₹' + totalTax.toFixed(2));
-        $('#summaryFinalNet').text('₹' + netTotal.toFixed(2));
+        $('#summaryTaxable').text('â‚¹' + taxable.toFixed(2));
+        $('#summaryTotalTax').text('â‚¹' + totalTax.toFixed(2));
+        $('#summaryFinalNet').text('â‚¹' + netTotal.toFixed(2));
     }
 </script>
 @include('layouts.partials.numeric-input-guard')
