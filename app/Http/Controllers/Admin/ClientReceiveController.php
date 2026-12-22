@@ -206,10 +206,10 @@ class ClientReceiveController extends Controller
      */
     public function create(): View
     {
-        // Generate next sequential receive no: SHR00001 format
-        $lastReceive = ClientReceive::latest('id')->first();
-        $nextNumber = $lastReceive ? ((int) preg_replace('/[^0-9]/', '', $lastReceive->receive_no) + 1) : 939;
-        $nextReceiveNo = 'SHR'.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
+        // Generate next sequential receive no: KSR00001 format
+        $lastReceive = ClientReceive::where('receive_no', 'like', 'KSR%')->latest('id')->first();
+        $nextNumber = $lastReceive ? ((int) preg_replace('/[^0-9]/', '', $lastReceive->receive_no) + 1) : 1;
+        $nextReceiveNo = 'KSR'.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
 
         $clientsList = clients::orderBy('name')->get();
         $godownsList = Godown::orderBy('name')->get();

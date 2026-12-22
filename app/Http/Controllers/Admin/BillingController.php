@@ -163,10 +163,10 @@ class BillingController extends Controller
      */
     public function create(Request $request): View
     {
-        // Generate next sequential bill no: SSHB01262 format
-        $lastBill = BillingInvoice::latest('id')->first();
-        $nextNumber = $lastBill ? ((int) preg_replace('/[^0-9]/', '', $lastBill->bill_no) + 1) : 1262;
-        $nextBillNo = 'SSHB'.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
+        // Generate next sequential bill no: KSSI00001 format
+        $lastBill = BillingInvoice::where('bill_no', 'like', 'KSSI%')->latest('id')->first();
+        $nextNumber = $lastBill ? ((int) preg_replace('/[^0-9]/', '', $lastBill->bill_no) + 1) : 1;
+        $nextBillNo = 'KSSI'.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
 
         $clientsList = clients::orderBy('name')->get();
         $godownsList = Godown::where('is_active', true)->orderBy('name')->get();
@@ -206,14 +206,14 @@ class BillingController extends Controller
         DB::beginTransaction();
         try {
             // Ensure unique sequential bill number
-            $lastBill = BillingInvoice::latest('id')->first();
-            $nextNumber = $lastBill ? ((int) preg_replace('/[^0-9]/', '', $lastBill->bill_no) + 1) : 1262;
-            $billNo = $request->input('bill_no') ?: 'SSHB'.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
+            $lastBill = BillingInvoice::where('bill_no', 'like', 'KSSI%')->latest('id')->first();
+            $nextNumber = $lastBill ? ((int) preg_replace('/[^0-9]/', '', $lastBill->bill_no) + 1) : 1;
+            $billNo = $request->input('bill_no') ?: 'KSSI'.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
 
             // If bill_no exists, increment
-            if (BillingInvoice::where('bill_no', $billNo)->exists()) {
-                $maxId = (int) BillingInvoice::max('id') + 1;
-                $billNo = 'SSHB'.str_pad((string) ($maxId + 1261), 5, '0', STR_PAD_LEFT);
+            while (BillingInvoice::where('bill_no', $billNo)->exists()) {
+                $nextNumber++;
+                $billNo = 'KSSI'.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
             }
 
             $validated['bill_no'] = $billNo;

@@ -194,10 +194,10 @@ class ClientIssueController extends Controller
      */
     public function create(): View
     {
-        // Generate next sequential issue no: SHI00001 format
-        $lastIssue = ClientIssue::latest('id')->first();
-        $nextNumber = $lastIssue ? ((int) preg_replace('/[^0-9]/', '', $lastIssue->issue_no) + 1) : 724;
-        $suggestedIssueNo = 'SHI'.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
+        // Generate next sequential issue no: KSI00001 format
+        $lastIssue = ClientIssue::where('issue_no', 'like', 'KSI%')->latest('id')->first();
+        $nextNumber = $lastIssue ? ((int) preg_replace('/[^0-9]/', '', $lastIssue->issue_no) + 1) : 1;
+        $suggestedIssueNo = 'KSI'.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
 
         $clients = clients::orderBy('name')->get();
         $items = Item::where('is_active', true)->orderBy('name')->get(['id', 'item_code', 'name', 'unit', 'current_stock', 'unit_price']);
