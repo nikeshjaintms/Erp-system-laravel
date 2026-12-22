@@ -193,10 +193,10 @@
 
     <!-- Company Header -->
     <div class="company-header">
-        <div class="company-name">{{ $receive->godown ?: 'SUMIT SHUTTERING STORE' }}</div>
-        <div class="company-detail">Plot No-02, Anant Industrial Taluka Ankleshwar, Naugama</div>
-        <div class="company-detail">DISTT: - Bharuch, GJ-393001</div>
-        <div class="company-detail">GST NO:24ABAPG9040R1ZG Dt. (06.03.2024) STATE CODE 24 (GJ)</div>
+        <div class="company-name">{{ $receive->godown ?: 'KAMDHENU SHUTTERING STORE' }}</div>
+        <div class="company-detail">SURVEY NO 80-A AND 80-B, MOTA SANJA, Jhagadiya Industrial Area</div>
+        <div class="company-detail">DISTT: - Bharuch, GJ-393110</div>
+        <div class="company-detail">GST NO:24ABGFK5390N1ZU Dt. (16.12.2026) STATE CODE 24 (GJ)</div>
         <div class="company-detail">HSN CODE 73084000 SAC CODE:997313</div>
         <div class="company-detail">PH NO: 8855009748,9899272586</div>
     </div>

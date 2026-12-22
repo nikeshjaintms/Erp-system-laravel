@@ -376,8 +376,8 @@
 
 @php
     $totalPages = count($pages);
-    $companyName = 'SUMIT SHUTTERING STORE';
-    $companyAddress = $billing->godownModel?->address ?: 'Plot No-02, Anant Industrial Taluka Ankleshwar, Naugama, DISTT:- Bharuch, GJ-393001';
+    $companyName = 'KAMDHENU SHUTTERING STORE';
+    $companyAddress = $billing->godownModel?->address ?: 'SURVEY NO 80-A AND 80-B, MOTA SANJA, Jhagadiya Industrial Area, DISTT:- Bharuch, GJ-393110';
     $companyPhone = $billing->godownModel?->contact_number ?: '7065023600, 9899272586';
     $clientName = strtoupper($billing->client->name ?? 'N/A');
     $clientBillingAddr = strtoupper($billing->billing_address ?: ($billing->client->permanent_address ?: ($billing->client->site_address ?: '—')));
@@ -417,7 +417,7 @@
         <div class="gst-top-title">GST INVOICE</div>
 
         <div class="statutory-right">
-            <div>GST NO :24ABAPG9040R1ZG DT(06-03-2024) &nbsp;&nbsp; PAN NO ABAPG9040R</div>
+            <div>GST NO :24ABGFK5390N1ZU DT(16-12-2026) &nbsp;&nbsp; PAN NO ABGFK5390N</div>
             <div>STATE CODE : 24 (GJ)</div>
             <div>HSN CODE :73084000 &nbsp; SAC CODE:997313</div>
         </div>
