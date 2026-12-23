@@ -184,9 +184,28 @@
             vertical-align: bottom;
             padding: 0;
         }
+        .pdf-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.08;
+            z-index: -1;
+            width: 340px;
+            text-align: center;
+        }
+        .pdf-watermark img {
+            width: 100%;
+            height: auto;
+        }
     </style>
 </head>
 <body>
+    @if(file_exists(public_path('Kamdhenu industries logo.png')))
+        <div class="pdf-watermark">
+            <img src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('Kamdhenu industries logo.png'))) }}" alt="Watermark">
+        </div>
+    @endif
 
     <!-- Document Title -->
     <div class="doc-title">ISSUE CHALLAN</div>
