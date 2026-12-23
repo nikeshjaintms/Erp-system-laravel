@@ -213,16 +213,21 @@
                 </div>
             </div>
 
-            <div class="card-body p-4 official-challan-paper">
+            <div class="card-body p-4 official-challan-paper position-relative">
+                @if(file_exists(public_path('Kamdhenu industries logo.png')))
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; z-index: 1; width: 340px; text-align: center;">
+                        <img src="{{ asset('Kamdhenu industries logo.png') }}" alt="Watermark" style="width: 100%; height: auto;">
+                    </div>
+                @endif
                 <!-- Title -->
                 <div class="text-center fw-bold fs-5 mb-2" style="letter-spacing: 0.5px;">ISSUE CHALLAN</div>
 
                 <!-- Company Header -->
                 <div class="text-start mb-3" style="color: #111827 !important;">
-                    <div class="fw-bold fs-6" style="color: #111827 !important;">{{ $issue->godown ?: 'SUMIT SHUTTERING STORE(GJ)' }}</div>
-                    <div class="small" style="color: #111827 !important;">Plot No-02, Anant Industrial Taluka Ankleshwar, Naugama</div>
-                    <div class="small" style="color: #111827 !important;">DISTT: - Bharuch, GJ-393001</div>
-                    <div class="small" style="color: #111827 !important;">GST NO:24ABAPG9040R1ZG Dt. (06.03.2024) STATE CODE 24 (GJ)</div>
+                    <div class="fw-bold fs-6" style="color: #111827 !important;">{{ $issue->godown ?: 'KAMDHENU SHUTTERING STORE' }}</div>
+                    <div class="small" style="color: #111827 !important;">SURVEY NO 80-A AND 80-B, MOTA SANJA, Jhagadiya Industrial Area</div>
+                    <div class="small" style="color: #111827 !important;">DISTT: - Bharuch, GJ-393110</div>
+                    <div class="small" style="color: #111827 !important;">GST NO:24ABGFK5390N1ZU Dt. (16.12.2026) STATE CODE 24 (GJ)</div>
                     <div class="small" style="color: #111827 !important;">HSN CODE 73084000 SAC CODE:997313</div>
                     <div class="small" style="color: #111827 !important;">PH NO: 7065023600,9899272586</div>
                 </div>

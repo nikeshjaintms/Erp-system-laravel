@@ -100,7 +100,12 @@
             </div>
         </div>
 
-        <div class="card-body p-4">
+        <div class="card-body p-4 position-relative">
+            @if(file_exists(public_path('Kamdhenu industries logo.png')))
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; z-index: 1; width: 340px; text-align: center;">
+                    <img src="{{ asset('Kamdhenu industries logo.png') }}" alt="Watermark" style="width: 100%; height: auto;">
+                </div>
+            @endif
             
             <!-- Party, Bill & E-Invoice QR Details Grid -->
             <div class="row g-3 mb-4">
